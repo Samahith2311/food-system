@@ -41,3 +41,22 @@ export function mintCode(secret: string, teamId: number, nowMs: number): string 
   const window = windowOf(nowMs);
   return `v1.${teamId}.${window}.${macFor(secret, teamId, window)}`;
 }
+
+export type VerifyResult =
+  | { ok: true; teamId: number; window: number }
+  | { ok: false; reason: 'bad_code' | 'expired'; teamId?: number };
+
+function parseCode(code: string): { teamId: number; window: number; mac: string } | null {
+  if (typeof code !== 'string' || code.length > 80) return null;
+  const parts = code.trim().split('.');
+  if (parts.length !== 4 || parts[0] !== 'v1') return null;
+  if (!/^\d{1,9}$/.test(parts[1]) || !/^\d{1,12}$/.test(parts[2])) return null;
+  if (!/^[A-Z2-7]{16}$/.test(parts[3])) return null;
+  return { teamId: Number(parts[1]), window: Number(parts[2]), mac: parts[3] };
+}
+
+function macEquals(a: string, b: string): boolean {
+  const ab = Buffer.from(a);
+  const bb = Buffer.from(b);
+  return ab.length === bb.length && timingSafeEqual(ab, bb);
+}
