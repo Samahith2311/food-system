@@ -9,3 +9,24 @@ import { mountLunch } from './lunch';
 import { importTeams } from './teams';
 
 export type AppDeps = { db: Db; cfg: Config; now?: () => number };
+
+export function createApp({ db, cfg, now = Date.now }: AppDeps): Express {
+  const app = express();
+  app.disable('x-powered-by');
+  app.use(express.json({ limit: '100kb' }));
+  const sessions = createSessions();
+  const router = express.Router();
+
+  route(router, 'get', '/api/health', () => ({ ok: true }));
+  mountLogin(router, db, sessions);
+
+  // Stand-in for the game's team import: POST /api/admin/teams { teams: [{ name, leaderEmail, password }] }
+  route(router, 'post', '/api/admin/teams', adminGuard(cfg.adminToken), (req) => {
+    const rows = Array.isArray(req.body?.teams) ? req.body.teams : [];
+    return { ok: true, added: importTeams(db, rows) };
+  });
+  app.use(router);
+
+  mountLunch(app, { db, cfg, sessions, now });
+  return app;
+}
