@@ -186,6 +186,22 @@ button, input { font: inherit; color: inherit; }
 .pass[data-state='offline'] .strip { background: var(--warn); color: var(--on-warn); }
 .pass[data-state='void'] .strip { background: var(--bad); color: var(--on-bad); }
 
+/* Team name: the biggest words on the plate. Condensed signage face, wraps to three lines at most. */
+.team {
+  margin: var(--s-1) 0 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-team);
+  font-weight: 600;
+  font-stretch: semi-condensed;
+  line-height: 1.05;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
 .center-note { min-height: 100dvh; display: flex; align-items: center; justify-content: center; text-align: center; padding: var(--s-5); color: var(--amber); }
 
 /* Forms and buttons shared by the three login screens */
