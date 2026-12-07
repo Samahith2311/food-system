@@ -36,3 +36,15 @@ export function route(
     }
   });
 }
+
+export function adminGuard(adminToken: string): RequestHandler {
+  return (req: Request, res: Response, next: NextFunction) => {
+    const header = req.header('authorization') || '';
+    const given = header.startsWith('Bearer ') ? header.slice(7) : req.header('x-admin-token') || '';
+    if (!adminToken || !safeEqual(given, adminToken)) {
+      res.status(401).json({ error: 'unauthorized' });
+      return;
+    }
+    next();
+  };
+}
