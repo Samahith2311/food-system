@@ -87,3 +87,19 @@ test('a wrong or missing scanner PIN is refused', async () => {
   expect(none.status).toBe(401);
   expect(passRow(srv.db, teamId(srv.db, 'Alpha')).used).toBe(0);
 });
+
+test('team search is logged as manual, a short code is verified like a QR', async () => {
+  const srv = await setup();
+  const viaName = await post(srv, '/api/lunch/redeem-manual', { teamQuery: 'Charlie', count: 1, scanner: 'Ravi' });
+  expect(viaName.body).toMatchObject({ ok: true, teamName: 'Charlie', used: 1 });
+  const row = srv.db.prepare("SELECT kind, scanner FROM lunch_scans WHERE id = ?").get(viaName.body.scanId) as { kind: string; scanner: string };
+  expect(row).toEqual({ kind: 'manual', scanner: 'Ravi' });
+
+  const { shortCode, windowOf } = await import('../src/lunchCode');
+  const typed = shortCode(SECRET, teamId(srv.db, 'Alpha'), windowOf(srv.clock.now));
+  const viaCode = await post(srv, '/api/lunch/redeem-manual', { shortCode: typed, count: 1, scanner: 'Ravi' });
+  expect(viaCode.body).toMatchObject({ ok: true, teamName: 'Alpha' });
+  const wrong = await post(srv, '/api/lunch/redeem-manual', { shortCode: 'ZZZZZZ', count: 1, scanner: 'Ravi' });
+  expect(wrong.body).toMatchObject({ ok: false, reason: 'bad_code' });
+  expect(PIN).toBeTruthy();
+});
