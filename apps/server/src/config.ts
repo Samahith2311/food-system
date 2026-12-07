@@ -30,10 +30,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
 const EXAMPLE_VALUES = ['change-me', 'changeme', 'change_me', 'example', 'your-secret', 'replace-me', 'secret', 'password'];
 
 /** Same style of check as ADMIN_TOKEN: missing, too short or an example value. */
-export function secretProblem(name: string, value: string): string | null {
+export function secretProblem(name: string, value: string, minLength = 16): string | null {
   if (!value) return `${name} is missing`;
   const v = value.trim().toLowerCase();
-  if (v.length < 16) return `${name} is too short (use at least 16 characters)`;
+  if (v.length < minLength) return `${name} is too short (use at least ${minLength} characters)`;
   if (EXAMPLE_VALUES.some((e) => v.includes(e))) return `${name} is still an example value`;
   return null;
 }
@@ -42,7 +42,7 @@ export function secretProblem(name: string, value: string): string | null {
 export function lunchConfigProblem(cfg: Config): string | null {
   return (
     secretProblem('LUNCH_SECRET', cfg.lunchSecret) ||
-    secretProblem('LUNCH_SCANNER_TOKEN', cfg.lunchScannerToken) ||
+    secretProblem('LUNCH_SCANNER_TOKEN', cfg.lunchScannerToken, 8) ||
     (cfg.lunchSecret === cfg.lunchScannerToken ? 'LUNCH_SECRET and LUNCH_SCANNER_TOKEN must differ' : null)
   );
 }
