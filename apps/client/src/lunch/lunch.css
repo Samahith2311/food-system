@@ -17,3 +17,28 @@
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); }
 body { font-family: var(--font-pixel); font-weight: 700; letter-spacing: 0.04em; -webkit-text-size-adjust: 100%; }
 * { box-sizing: border-box; }
+
+.pass {
+  position: relative;
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: max(10px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom));
+}
+.card {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 12px 10px;
+  border: 3px solid var(--accent);
+  box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--amber), 0 0 24px rgba(79, 195, 255, 0.35);
+  background: linear-gradient(180deg, #0d1630, var(--bg));
+}
+.card-head { width: 100%; display: flex; justify-content: space-between; font-size: clamp(9px, 2.8vw, 12px); color: var(--amber); text-transform: uppercase; }
+.team { width: 100%; text-align: center; font-size: clamp(18px, 6.4vw, 30px); line-height: 1.15; color: var(--accent); text-transform: uppercase; overflow-wrap: anywhere; max-height: 2.4em; overflow: hidden; }
