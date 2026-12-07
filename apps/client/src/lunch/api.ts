@@ -31,3 +31,8 @@ async function getJson<T>(url: string, headers: Record<string, string> = {}, tim
 }
 
 export type PassSource = { kind: 'token'; token: string } | { kind: 'me'; session: string };
+
+export function fetchPass(source: PassSource): Promise<PassPayload> {
+  if (source.kind === 'token') return getJson(`/api/lunch/pass/${encodeURIComponent(source.token)}`);
+  return getJson('/api/lunch/me', { Authorization: `Bearer ${source.session}` });
+}
