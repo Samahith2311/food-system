@@ -87,27 +87,6 @@
   --fs-code: clamp(1.75rem, 1.3rem + 2.4vw, 2.5rem);
   --fs-display: clamp(2.5rem, 1.6rem + 4.5vw, 4.5rem);
   --fs-huge: clamp(6rem, 3rem + 22vw, 12rem);
-  /* temporary aliases for rules not yet rewritten */
-  --bg: var(--paper);
-  --surface-1: var(--plate);
-  --surface-2: var(--plate-2);
-  --surface-3: var(--plate-3);
-  --line: var(--rule);
-  --line-strong: var(--rule-strong);
-  --text: var(--ink);
-  --muted: var(--ink-2);
-  --dim: var(--ink-3);
-  --accent: var(--info);
-  --accent-soft: var(--info-tint);
-  --amber: var(--warn-ink);
-  --amber-soft: var(--warn-tint);
-  --bad-soft: var(--bad-tint);
-  --on-accent: var(--on-info);
-  --on-amber: var(--on-warn);
-  --neutral: var(--plate-3);
-  --ink-muted: var(--ink-3);
-  --shadow-1: var(--shadow-plate);
-  --shadow-2: var(--shadow-lift);
 }
 /* Base */
 *, *::before, *::after { box-sizing: border-box; }
