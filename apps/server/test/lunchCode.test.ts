@@ -21,3 +21,10 @@ test('code is rejected as expired after two windows', () => {
   const r = verifyCode(SECRET, code, T0 + 2 * WINDOW_MS);
   expect(r).toMatchObject({ ok: false, reason: 'expired', teamId: 7 });
 });
+
+test('a tampered MAC is a bad code', () => {
+  const code = mintCode(SECRET, 7, T0);
+  const last = code.slice(-1);
+  const tampered = code.slice(0, -1) + (last === 'A' ? 'B' : 'A');
+  expect(verifyCode(SECRET, tampered, T0)).toMatchObject({ ok: false, reason: 'bad_code' });
+});
