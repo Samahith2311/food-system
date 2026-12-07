@@ -36,3 +36,8 @@ function macFor(secret: string, teamId: number, window: number): string {
   const digest = createHmac('sha256', secret).update(`v1.${teamId}.${window}`).digest();
   return base32(digest.subarray(0, MAC_BYTES));
 }
+
+export function mintCode(secret: string, teamId: number, nowMs: number): string {
+  const window = windowOf(nowMs);
+  return `v1.${teamId}.${window}.${macFor(secret, teamId, window)}`;
+}
