@@ -193,9 +193,13 @@ function buildHeadline(): { node: HTMLElement; update(totals: Overview['totals']
 /** Lunch dashboard for the admin page: headline totals, teams (4 portions each, fixed), live log, CSV buttons. */
 export function renderLunchAdmin(container: HTMLElement, token: string): void {
   const msg = el('div', { class: 'toast', role: 'status', 'aria-live': 'polite' });
+  // Errors stay until something replaces them; other messages clear themselves after 6 s.
+  let toastTimer: number | undefined;
   const say: Say = (text, tone = 'info') => {
+    window.clearTimeout(toastTimer);
     msg.textContent = text;
     msg.dataset.tone = tone;
+    if (tone !== 'error') toastTimer = window.setTimeout(() => (msg.textContent = ''), 6000);
   };
   const dialog = buildRelinkDialog(token, (text, tone) => say(text, tone), () => void load());
   const refresh = el('button', { class: 'btn-sm', type: 'button', onclick: () => void load() }, 'Refresh');
