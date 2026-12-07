@@ -108,7 +108,8 @@
 .teams tr:last-child td { border-bottom: 0; }
 .teams tbody tr:hover td { background: var(--plate-2); }
 .team-cell { font-weight: 600; font-size: var(--fs-body); overflow-wrap: anywhere; }
-.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.teams time, .teams .none { white-space: nowrap; }
 .desk .manual { color: var(--warn-ink); font-weight: 600; }
 .none { color: var(--ink-3); }
 .actions { text-align: right; width: 1%; white-space: nowrap; }
