@@ -74,6 +74,34 @@
 .reticle .bl { bottom: 0; left: 0; border-bottom-width: 6px; border-left-width: 6px; border-bottom-left-radius: var(--corner); }
 .reticle .br { bottom: 0; right: 0; border-bottom-width: 6px; border-right-width: 6px; border-bottom-right-radius: var(--corner); }
 
+/* Header over the camera: what this page is and who is scanning, on solid dark chips (readable over any picture). */
+.scan-head {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-2);
+  padding: max(var(--s-3), env(safe-area-inset-top)) max(var(--s-3), env(safe-area-inset-right)) 0 max(var(--s-3), env(safe-area-inset-left));
+  pointer-events: none;
+}
+.scan-head > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 36px;
+  padding: 0 var(--s-3);
+  border-radius: var(--r-pill);
+  background: var(--staff);
+  color: var(--on-staff);
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+.scan-head .icon { width: 18px; height: 18px; color: var(--live); }
+.scan-who { max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
 /* Result: full screen for 1.5 s. Dark text on a bright field for sunlight; colour, icon and words together. */
 .result {
   position: fixed;
