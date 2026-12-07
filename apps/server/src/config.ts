@@ -37,3 +37,12 @@ export function secretProblem(name: string, value: string): string | null {
   if (EXAMPLE_VALUES.some((e) => v.includes(e))) return `${name} is still an example value`;
   return null;
 }
+
+/** Returns a human readable reason when lunch routes must not start, else null. */
+export function lunchConfigProblem(cfg: Config): string | null {
+  return (
+    secretProblem('LUNCH_SECRET', cfg.lunchSecret) ||
+    secretProblem('LUNCH_SCANNER_TOKEN', cfg.lunchScannerToken) ||
+    (cfg.lunchSecret === cfg.lunchScannerToken ? 'LUNCH_SECRET and LUNCH_SCANNER_TOKEN must differ' : null)
+  );
+}
