@@ -38,25 +38,42 @@ export function reasonText(r: ScanReply): { title: string; sub: string } {
   }
 }
 
-type ResultView = { show(kind: 'ok' | 'bad' | 'info', big: string, sub: string, small?: string): Promise<void> };
+type ResultKind = 'ok' | 'bad' | 'info';
+type ResultContent = { title: string; count?: number; sub?: string; small?: string };
+type ResultView = { show(kind: ResultKind, content: ResultContent): Promise<void> };
 
-/** Full-screen colour result for 1.5 seconds. */
+const RESULT_WORD: Record<ResultKind, string> = { ok: 'Accepted', bad: 'Not accepted', info: 'Undone' };
+
+/** Full-screen result for 1.5 seconds: colour, a drawn icon and words, never colour alone. */
 function buildResult(): { node: HTMLElement; api: ResultView } {
+  const icons: Record<ResultKind, SVGSVGElement> = {
+    ok: svg('0 0 48 48', [['path', { d: 'M12 25l8 8 16-17' }]]),
+    bad: svg('0 0 48 48', [['path', { d: 'M15 15l18 18M33 15L15 33' }]]),
+    info: svg('0 0 48 48', [['path', { d: 'M19 27l-8-8 8-8' }], ['path', { d: 'M11 19h17a9 9 0 0 1 0 18h-6' }]]),
+  };
+  const word = el('span', { class: 'sr-only' });
+  const badge = el('div', { class: 'result-badge' });
   const big = el('div', { class: 'big' });
+  const countN = el('span', { class: 'count-n' });
+  const count = el('div', { class: 'count' }, countN, el('span', { class: 'count-l' }, 'left'));
   const sub = el('div', { class: 'sub' });
   const small = el('div', { class: 'small' });
-  const node = el('div', { class: 'result' }, big, sub, small);
+  const node = el('div', { class: 'result', 'aria-live': 'assertive', 'aria-atomic': 'true' }, word, badge, big, count, sub, small);
   const api: ResultView = {
-    show(kind, b, s, sm = '') {
-      node.className = `result show ${kind === 'ok' ? '' : kind}`.trim();
-      big.textContent = b;
-      sub.textContent = s;
-      small.textContent = sm;
+    show(kind, c) {
+      node.className = `result show ${kind}`;
+      word.textContent = RESULT_WORD[kind];
+      badge.replaceChildren(icons[kind]);
+      big.textContent = c.title;
+      count.hidden = c.count === undefined;
+      countN.textContent = c.count === undefined ? '' : String(c.count);
+      sub.textContent = c.sub ?? '';
+      small.textContent = c.small ?? '';
       if (kind === 'ok') navigator.vibrate?.(80);
       else navigator.vibrate?.([120, 60, 120]);
       return new Promise((resolve) =>
         setTimeout(() => {
-          node.className = 'result';
+          node.classList.remove('show');
           resolve();
         }, RESULT_MS),
       );
@@ -188,13 +205,13 @@ function showScanner(root: HTMLElement, session: Session): void {
         last = { scanId: data.scanId, teamName: data.teamName ?? '', count };
         undo.disabled = false;
         stepper.reset();
-        await result.api.show('ok', data.teamName || 'OK', `${data.left ?? 0} left`, count > 1 ? `${count} portions taken` : '');
+        await result.api.show('ok', { title: data.teamName || 'OK', count: data.left ?? 0, small: count > 1 ? `${count} portions taken` : '' });
       } else {
         const t = reasonText(data);
-        await result.api.show('bad', t.title, t.sub, (data.matches ?? []).join(', '));
+        await result.api.show('bad', { title: t.title, sub: t.sub, small: (data.matches ?? []).join(', ') });
       }
     } catch {
-      await result.api.show('bad', 'Network error', 'Try again');
+      await result.api.show('bad', { title: 'Network error', sub: 'Check the connection and try again.' });
     } finally {
       busy = false;
     }
@@ -221,12 +238,12 @@ function showScanner(root: HTMLElement, session: Session): void {
       if (data.ok) {
         last = null;
         undo.disabled = true;
-        await result.api.show('info', 'Undone', `${target.teamName} · ${data.left ?? 0} left`);
+        await result.api.show('info', { title: 'Undone', count: data.left ?? 0, sub: target.teamName });
       } else {
-        await result.api.show('bad', 'Cannot undo', data.reason === 'already_undone' ? 'Already undone' : 'Try again');
+        await result.api.show('bad', { title: 'Cannot undo', sub: data.reason === 'already_undone' ? 'This scan was already undone.' : 'Try again.' });
       }
     } catch {
-      await result.api.show('bad', 'Network error', 'Try again');
+      await result.api.show('bad', { title: 'Network error', sub: 'Check the connection and try again.' });
     } finally {
       busy = false;
     }
