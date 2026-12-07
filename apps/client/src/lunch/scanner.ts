@@ -15,26 +15,26 @@ function timeOf(ms: number | null | undefined): string {
   return new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 }
 
-/** Text for the red full-screen result. */
+/** Text for the red full-screen result: a short title and one plain sentence. */
 export function reasonText(r: ScanReply): { title: string; sub: string } {
   switch (r.reason) {
     case 'expired':
-      return { title: 'Code expired', sub: 'Ask them to show the live pass' };
+      return { title: 'Code expired', sub: 'Ask them to show the live pass, not a screenshot.' };
     case 'no_portions_left':
       return {
         title: r.teamName || 'Used up',
-        sub: r.left && r.left > 0 ? `Only ${r.left} left` : `Used up${r.lastScanAt ? ` · last ${timeOf(r.lastScanAt)}` : ''}`,
+        sub: r.left && r.left > 0 ? `Only ${r.left} left. Lower the count and scan again.` : `All portions used${r.lastScanAt ? `, last at ${timeOf(r.lastScanAt)}` : ''}.`,
       };
     case 'bad_code':
-      return { title: 'Bad code', sub: 'Not a valid pass' };
+      return { title: 'Bad code', sub: 'This is not a valid lunch pass.' };
     case 'no_team':
-      return { title: 'No such team', sub: 'Check the name' };
+      return { title: 'No such team', sub: 'Check the name and search again.' };
     case 'ambiguous':
-      return { title: 'Several teams match', sub: 'Pick one from the list' };
+      return { title: 'Several teams match', sub: 'Pick one from the list.' };
     case 'bad_pin':
-      return { title: 'Wrong PIN', sub: 'Reload and enter the PIN again' };
+      return { title: 'Wrong PIN', sub: 'Reload the page and enter the PIN again.' };
     default:
-      return { title: 'Not accepted', sub: r.reason || 'Try again' };
+      return { title: 'Not accepted', sub: r.reason || 'Try again.' };
   }
 }
 
