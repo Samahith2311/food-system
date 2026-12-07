@@ -82,15 +82,19 @@ button, input { font: inherit; color: inherit; }
   overflow: hidden;
   display: grid;
   place-items: center;
+  container-type: inline-size;
   padding: max(var(--s-3), env(safe-area-inset-top)) max(var(--s-3), env(safe-area-inset-right)) max(var(--s-3), env(safe-area-inset-bottom)) max(var(--s-3), env(safe-area-inset-left));
 }
 .card {
   position: relative;
+  --card-w: min(100cqw, 460px);
   width: min(100%, 460px);
-  height: min(100%, 880px);
+  max-height: 100%;
   overflow: hidden;
   display: grid;
   grid-template-rows: auto auto minmax(0, 1fr) auto auto auto auto;
+  /* QR row: as tall as the card is wide, less when the screen is short. The card hugs its content. */
+  grid-template-rows: auto auto minmax(0, calc(var(--card-w) - 2 * var(--card-pad) - 2px)) auto auto auto auto;
   grid-template-areas: 'head' 'team' 'qr' 'portions' 'perf' 'stub' 'status';
   gap: var(--s-3);
   padding: var(--card-pad);
