@@ -295,8 +295,8 @@ export function mountScanner(root: HTMLElement): void {
   const button = el('button', { class: 'btn light', type: 'submit' }, 'Start scanning');
   const form = el(
     'form',
-    { class: 'form tool-login' },
-    el('div', { class: 'tool-head' }, el('div', { class: 'login-badge' }, bracketsIcon(), el('span', { class: 'micro' }, 'For lunch volunteers')), el('h1', {}, 'Volunteer scanner')),
+    { class: 'form staff-login' },
+    el('div', { class: 'staff-head' }, el('span', { class: 'staff-badge' }, bracketsIcon(), 'For lunch volunteers'), el('h1', {}, 'Volunteer scanner')),
     el('p', { class: 'lede' }, 'Enter the PIN from the lunch desk. It is not saved on this phone.'),
     el('label', { class: 'field', for: 'scanner-pin' }, el('span', { class: 'field-label' }, 'Volunteer PIN'), el('span', { class: 'pin-row' }, pin, reveal)),
     el('label', { class: 'field', for: 'scanner-name' }, el('span', { class: 'field-label' }, 'Your name'), name),
@@ -320,5 +320,5 @@ export function mountScanner(root: HTMLElement): void {
     button.disabled = false;
   });
   clear(root);
-  root.append(el('main', { class: 'login-screen tool-screen' }, form));
+  root.append(el('main', { class: 'login-screen staff-screen' }, form));
 }

@@ -1,39 +1,32 @@
 /* Volunteer scanner (phones). Tokens come from lunch.css. */
 
-/* PIN screen: a flat tool panel with a white button, unlike the leader's cyan ticket. */
-.tool-screen { background: var(--bg); }
-.tool-login {
-  margin: 0;
-  padding: var(--s-5);
-  background: var(--surface-1);
-  border-radius: var(--r-md);
-  box-shadow: inset 0 0 0 1px var(--line-strong), var(--shadow-1);
-  overflow: hidden;
-}
-.tool-head {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-2);
-  margin: calc(-1 * var(--s-5)) calc(-1 * var(--s-5)) 0;
-  padding: var(--s-5);
-  background: var(--text);
-  color: var(--bg);
-}
-.tool-head .micro { color: var(--ink-muted); }
-.tool-login .link { align-self: center; }
+/* Volunteer login: a dark staff panel with a white button, unlike the leader's white plate with the yellow strip. */
+.staff-screen { background: var(--staff); color: var(--on-staff); }
+.staff-login { color: var(--on-staff); }
+.staff-head { display: flex; flex-direction: column; gap: var(--s-3); padding-bottom: var(--s-4); border-bottom: 1px solid var(--staff-rule); }
+.staff-badge { display: inline-flex; align-items: center; gap: var(--s-2); font-size: var(--fs-small); font-weight: 600; color: var(--live); }
+.staff-badge .icon { width: 22px; height: 22px; }
+.staff-login .lede, .staff-login .field-label { color: var(--on-staff-2); }
+.staff-login input { background: var(--staff-2); color: var(--on-staff); border-color: var(--staff-rule); }
+.staff-login input::placeholder { color: var(--on-staff-2); }
+.staff-login input:focus { border-color: var(--on-staff); }
+.staff-login .error { color: #ff9a94; }
+.staff-login .link { color: var(--on-staff-2); }
+.staff-login .link:hover { color: var(--on-staff); }
+.staff-login :focus-visible { outline-color: var(--live); }
 .pin-row { position: relative; display: block; }
-.pin-row input { padding-right: 84px; letter-spacing: 0.2em; font-family: var(--font-mono); }
+.pin-row input { padding-right: 88px; letter-spacing: 0.2em; font-family: var(--font-mono); }
 .reveal {
   position: absolute;
-  top: 3px;
-  right: 3px;
-  bottom: 3px;
+  top: 6px;
+  right: 6px;
+  bottom: 6px;
   min-width: 72px;
   padding: 0 var(--s-3);
-  background: var(--surface-3);
-  color: var(--text);
+  background: var(--staff-3);
+  color: var(--on-staff);
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--r-xs);
   font-size: var(--fs-small);
   font-weight: 600;
   cursor: pointer;
