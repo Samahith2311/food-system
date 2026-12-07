@@ -1,12 +1,58 @@
-/* Live Pass: MOTHER ration card in the game palette */
+/* Live Pass design tokens: every colour, surface, radius, space, shadow, motion and type size
+   used by lunch.css, scanner.css and adminLunch.css lives here. Midnight canvas, cyan = live,
+   amber = warning or manual. Type sizes are rem-based so they follow the phone's font setting. */
 :root {
+  color-scheme: dark;
+  /* colour */
   --bg: #0a1020;
+  --surface-1: #101a33;
+  --surface-2: #17233f;
+  --surface-3: #22304f;
+  --line: rgba(170, 196, 235, 0.14);
+  --line-strong: rgba(170, 196, 235, 0.3);
   --text: #f4faff;
+  --muted: #b3c3dc;
+  --dim: #8499ba;
   --accent: #4fc3ff;
+  --accent-soft: rgba(79, 195, 255, 0.14);
   --amber: #ffb347;
+  --amber-soft: rgba(255, 179, 71, 0.14);
   --ok: #3ddc84;
-  --bad: #ff5d5d;
-  --dim: #6f86a8;
+  --bad: #ff6464;
+  --bad-soft: rgba(255, 100, 100, 0.14);
+  --on-accent: #04121f;
+  --on-ok: #02170a;
+  --on-bad: #000000;
+  --qr-tile: #ffffff;
+  /* radius */
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 26px;
+  --r-pill: 999px;
+  /* spacing */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  /* depth */
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 16px rgba(0, 0, 0, 0.22);
+  --shadow-2: 0 2px 4px rgba(0, 0, 0, 0.3), 0 18px 40px rgba(0, 0, 0, 0.4);
+  /* motion */
+  --t-fast: 150ms;
+  --t-med: 220ms;
+  --t-slow: 300ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* type */
+  --font-text: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', 'Roboto Mono', Menlo, Consolas, monospace;
+  --fs-micro: clamp(0.6875rem, 0.62rem + 0.3vw, 0.75rem);
+  --fs-small: clamp(0.8125rem, 0.76rem + 0.3vw, 0.875rem);
+  --fs-body: clamp(0.9375rem, 0.9rem + 0.3vw, 1.0625rem);
+  --fs-title: clamp(1.25rem, 1rem + 1.6vw, 1.75rem);
+  --fs-display: clamp(1.75rem, 1.2rem + 3vw, 2.75rem);
+  --fs-huge: clamp(3rem, 1.5rem + 9vw, 6rem);
   --font-pixel: 'GamePixel', ui-monospace, 'Courier New', monospace;
 }
 @font-face {
