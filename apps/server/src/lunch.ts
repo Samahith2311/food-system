@@ -4,7 +4,7 @@ import { randomBytes } from 'node:crypto';
 import type { Express, NextFunction, Request, RequestHandler, Response, Router } from 'express';
 import express from 'express';
 import type { Db } from './base';
-import { adminGuard, route, safeEqual, type Sessions } from './http';
+import { adminGuard, route, safeEqual, type Handler, type Sessions } from './http';
 import type { Config } from './config';
 import { lunchConfigProblem } from './config';
 import { getTeamById, getTeamByKey, listTeams } from './teams';
@@ -178,7 +178,7 @@ function lunchRoute(
   router: Router,
   method: 'get' | 'post' | 'put',
   path: string,
-  ...handlers: Array<RequestHandler | ((req: Request, res: Response) => unknown)>
+  ...handlers: Handler[]
 ): void {
   route(router, method, path, ...handlers);
 }
