@@ -145,3 +145,25 @@ export function createRateLimiter(max: number, windowMs: number): RateLimiter {
 
 export const PASS_RATE_MAX = 6;
 export const PASS_RATE_WINDOW_MS = 60_000;
+
+export type PassPayload = {
+  teamName: string;
+  portions: number;
+  used: number;
+  code: string;
+  shortCode: string;
+  serverNow: number;
+  validUntil: number;
+};
+
+export function buildPassPayload(cfg: Config, pass: PassRow, nowMs: number): PassPayload {
+  return {
+    teamName: pass.team_name,
+    portions: pass.portions,
+    used: pass.used,
+    code: mintCode(cfg.lunchSecret, pass.team_id, nowMs),
+    shortCode: shortCode(cfg.lunchSecret, pass.team_id, windowOf(nowMs)),
+    serverNow: nowMs,
+    validUntil: windowEndMs(nowMs),
+  };
+}
