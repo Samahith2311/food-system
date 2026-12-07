@@ -592,3 +592,38 @@ function mountAdminCsvRoutes(router: Router, ctx: LunchCtx): void {
     sendCsv(res, 'scans.csv', scansCsv(ctx.db));
   });
 }
+
+/**
+ * Entry point for the host app. Lunch is fenced off: any problem here is logged and never
+ * reaches the game routes or rooms.
+ */
+export function mountLunch(app: Express, ctx: LunchCtx): void {
+  try {
+    initLunch(ctx.db);
+    const router = express.Router();
+    const problem = lunchConfigProblem(ctx.cfg);
+    if (problem) {
+      console.error(`[lunch] routes disabled: ${problem}`);
+      router.use(['/api/lunch', '/api/admin/lunch'], (_req, res) => {
+        res.status(503).json({ error: 'lunch_disabled', problem });
+      });
+      app.use(router);
+      return;
+    }
+    const passLimiter = createRateLimiter(PASS_RATE_MAX, PASS_RATE_WINDOW_MS);
+    mountPassRoutes(router, ctx, passLimiter);
+    mountMeRoute(router, ctx, passLimiter);
+    mountRedeemRoute(router, ctx);
+    mountManualRoute(router, ctx);
+    mountUndoRoute(router, ctx);
+    mountSearchRoute(router, ctx);
+    mountAdminOverviewRoute(router, ctx);
+    mountAdminPortionsRoute(router, ctx);
+    mountAdminRelinkRoute(router, ctx);
+    mountAdminCsvRoutes(router, ctx);
+    app.use(router);
+    console.log('[lunch] routes mounted');
+  } catch (err) {
+    console.error('[lunch] failed to mount, lunch is off but the game keeps running', err);
+  }
+}
