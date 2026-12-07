@@ -49,3 +49,29 @@ async function downloadCsv(token: string, path: string, filename: string): Promi
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
+
+function teamRow(token: string, t: TeamRow, msg: HTMLElement, reload: () => void): HTMLElement {
+  const input = el('input', { type: 'number', min: '0', max: '50', value: String(t.portions) });
+  const save = el('button', { type: 'button' }, 'Set');
+  save.addEventListener('click', async () => {
+    const res = await adminFetch(token, `/api/admin/lunch/${encodeURIComponent(t.teamKey)}`, { method: 'PUT', body: JSON.stringify({ portions: Number(input.value) }) });
+    msg.textContent = res.ok ? `${t.teamName}: portions set to ${input.value}` : res.status === 409 ? 'Portions cannot be below what was already eaten' : 'Could not save';
+    if (res.ok) reload();
+  });
+  const relink = el('button', { type: 'button' }, 'New link');
+  relink.addEventListener('click', async () => {
+    if (!window.confirm(`Make a new link for ${t.teamName}? The old link stops working.`)) return;
+    const res = await adminFetch(token, `/api/admin/lunch/${encodeURIComponent(t.teamKey)}/relink`, { method: 'POST', body: '{}' });
+    msg.textContent = res.ok ? `${t.teamName}: new link made, download links.csv again` : 'Could not relink';
+  });
+  return el(
+    'tr',
+    {},
+    el('td', {}, t.teamName),
+    el('td', {}, `${t.used} / ${t.portions}`),
+    el('td', {}, fmtTime(t.lastScanAt)),
+    el('td', { class: t.manualScans ? 'manual' : '' }, t.manualScans ? `${t.scans} (${t.manualScans} manual)` : String(t.scans)),
+    el('td', {}, input, ' ', save),
+    el('td', {}, relink),
+  );
+}
