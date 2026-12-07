@@ -20,7 +20,10 @@ export function openDb(path: string): Db {
   if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true });
   const db = new Database(path);
   db.pragma('journal_mode = WAL');
+  db.pragma('synchronous = NORMAL'); // safe with WAL, much fewer disk syncs per write
   db.pragma('busy_timeout = 5000');
+  db.pragma('cache_size = -20000');
+  db.pragma('temp_store = MEMORY');
   db.pragma('foreign_keys = ON');
   initBaseSchema(db);
   return db;
