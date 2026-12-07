@@ -36,3 +36,25 @@ function writeEnvIfMissing(path: string): void {
   writeFileSync(path, lines.join('\n'), { mode: 0o600 });
   console.log(`Created ${path}. Edit PUBLIC_URL to your HTTPS link.`);
 }
+
+function parseTeamsCsv(text: string): TeamInput[] {
+  const rows: TeamInput[] = [];
+  const lines = text.split(/\r?\n/).filter((l) => l.trim());
+  for (const line of lines.slice(1)) {
+    const [name = '', leaderEmail = '', password = ''] = line.split(',').map((c) => c.trim().replace(/^"|"$/g, ''));
+    if (name) rows.push({ name, leaderEmail, password });
+  }
+  return rows;
+}
+
+function main(): void {
+  writeEnvIfMissing('.env');
+  const csvPath = process.argv[2];
+  if (!csvPath) return;
+  const cfg = loadConfig();
+  const db = openDb(cfg.dbPath);
+  const added = importTeams(db, parseTeamsCsv(readFileSync(csvPath, 'utf8')));
+  console.log(`Imported ${added} teams from ${csvPath}`);
+}
+
+main();
