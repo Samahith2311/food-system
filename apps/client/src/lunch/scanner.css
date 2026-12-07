@@ -69,6 +69,25 @@
 .scan-who { max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-mono); color: var(--muted); }
 .viewport { position: relative; flex: 1 0 auto; min-height: 52dvh; overflow: hidden; background: #000; container-type: size; }
 .viewport video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* Viewfinder: corner brackets, the rest of the picture dimmed with a flat shadow (no blur, no filter). */
+.reticle {
+  --corner: 28px;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(62vw, 300px);
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, calc(-50% - 12px));
+  border-radius: var(--corner);
+  box-shadow: 0 0 0 100vmax rgba(4, 8, 18, 0.5);
+  pointer-events: none;
+}
+@supports (width: 1cqmin) { .reticle { width: min(66cqmin, 320px); } }
+.reticle i { position: absolute; width: 24%; height: 24%; border: 0 solid var(--text); }
+.reticle .tl { top: 0; left: 0; border-top-width: 5px; border-left-width: 5px; border-top-left-radius: var(--corner); }
+.reticle .tr { top: 0; right: 0; border-top-width: 5px; border-right-width: 5px; border-top-right-radius: var(--corner); }
+.reticle .bl { bottom: 0; left: 0; border-bottom-width: 5px; border-left-width: 5px; border-bottom-left-radius: var(--corner); }
+.reticle .br { bottom: 0; right: 0; border-bottom-width: 5px; border-right-width: 5px; border-bottom-right-radius: var(--corner); }
 .cam-note { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: var(--s-5); text-align: center; color: var(--muted); }
 .dock {
   position: relative;
