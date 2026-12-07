@@ -92,7 +92,7 @@ Print this before the event. If the server or the Wi-Fi goes down, the counter k
 
 ## Admin page
 
-`/admin` has a Lunch section with the totals eaten, one row per team (used / portions, last scan, scan count, manual scans in amber), a portions editor, a **New link** button, and buttons for `links.csv` and `scans.csv`. The portions of a team cannot be set below what it has already eaten. The list of recent scans marks manual scans in amber and failed attempts in red.
+`/admin` has a Lunch section with the totals eaten, one row per team (used / 4 portions, last scan, scan count, manual scans in amber), a **New link** button, and buttons for `links.csv` and `scans.csv`. The page cannot change a team's portions. The list of recent scans marks manual scans in amber and failed attempts in red.
 
 `scans.csv` has every attempt, including failures and undo rows: `id, time, team_name, kind, count, scanner, ok, reason, undone_by`.
 
@@ -107,7 +107,6 @@ Print this before the event. If the server or the Wi-Fi goes down, the counter k
 | `POST /api/lunch/undo` | `x-scanner-token` | `{scanId}` reverses one good scan, once |
 | `GET /api/lunch/search?q=` | `x-scanner-token` | Team names for the manual box |
 | `GET /api/admin/lunch` | admin token | Totals, teams, recent scans |
-| `PUT /api/admin/lunch/:teamKey` | admin token | `{portions}` |
 | `POST /api/admin/lunch/:teamKey/relink` | admin token | New link token |
 | `GET /api/admin/lunch/links.csv`, `scans.csv` | admin token | CSV exports |
 
