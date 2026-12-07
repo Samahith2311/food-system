@@ -77,3 +77,13 @@ test('an expired code is refused with the expired reason', async () => {
   expect(r.body).toMatchObject({ ok: false, reason: 'expired' });
   expect(passRow(srv.db, teamId(srv.db, 'Alpha')).used).toBe(0);
 });
+
+test('a wrong or missing scanner PIN is refused', async () => {
+  const srv = await setup();
+  const code = codeFor(srv, 'Alpha');
+  const wrong = await post(srv, '/api/lunch/redeem', { code, scanner: 'x' }, 'WRONGPIN');
+  const none = await post(srv, '/api/lunch/redeem', { code, scanner: 'x' }, null);
+  expect(wrong.status).toBe(401);
+  expect(none.status).toBe(401);
+  expect(passRow(srv.db, teamId(srv.db, 'Alpha')).used).toBe(0);
+});
