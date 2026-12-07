@@ -117,3 +117,29 @@
 .seg { height: 12px; border-radius: 2px; background: var(--plate-3); }
 .seg.on { background: var(--ink); }
 .portion-cell.full .mono { color: var(--ink-3); }
+
+/* Phones: each team becomes a card (name and New link on top, portions, then last scan and scans). */
+@media (max-width: 720px) {
+  .table-wrap { background: none; box-shadow: none; }
+  .teams, .teams tbody, .teams tr, .teams td { display: block; }
+  .teams thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .teams tbody { display: flex; flex-direction: column; gap: var(--s-2); }
+  .teams tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'team action' 'used used' 'last scans';
+    gap: var(--s-2) var(--s-3);
+    padding: var(--s-4);
+    background: var(--plate);
+    border-radius: var(--r-lg);
+    box-shadow: inset 0 0 0 1px var(--rule);
+  }
+  .teams tbody tr:hover td { background: none; }
+  .teams td { height: auto; padding: 0; border: 0; }
+  .teams td:nth-child(1) { grid-area: team; align-self: center; }
+  .teams td:nth-child(2) { grid-area: used; }
+  .teams td:nth-child(3) { grid-area: last; }
+  .teams td:nth-child(4) { grid-area: scans; justify-self: end; }
+  .teams td:nth-child(5) { grid-area: action; width: auto; }
+  .teams td:nth-child(3)::before, .teams td:nth-child(4)::before { content: attr(data-label) ': '; font-family: var(--font-text); color: var(--ink-3); }
+}
