@@ -17,18 +17,16 @@ export function safeEqual(a: string, b: string): boolean {
   return timingSafeEqual(pa, pb) && ab.length === bb.length;
 }
 
+/** One handler shape for guards and routes, so arrow functions get typed req and res. */
+export type Handler = (req: Request, res: Response, next: NextFunction) => unknown;
+
 /** Route helper: registers a handler, sends its return value as JSON and turns throws into a 500. */
-export function route(
-  router: Router,
-  method: Method,
-  path: string,
-  ...handlers: Array<RequestHandler | ((req: Request, res: Response) => unknown)>
-): void {
-  const last = handlers[handlers.length - 1] as (req: Request, res: Response) => unknown;
-  const guards = handlers.slice(0, -1) as RequestHandler[];
-  router[method](path, ...guards, async (req: Request, res: Response) => {
+export function route(router: Router, method: Method, path: string, ...handlers: Handler[]): void {
+  const last = handlers[handlers.length - 1];
+  const guards = handlers.slice(0, -1) as unknown as RequestHandler[];
+  router[method](path, ...guards, async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const out = await last(req, res);
+      const out = await last(req, res, next);
       if (out !== undefined && !res.headersSent) res.json(out);
     } catch (err) {
       console.error(`[http] ${method.toUpperCase()} ${path} failed`, err);
