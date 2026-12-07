@@ -236,3 +236,29 @@ function showScanner(root: HTMLElement, session: Session): void {
     result.node,
   );
 }
+
+/** /lunch/scan: PIN and scanner name first. The PIN lives in memory only. */
+export function mountScanner(root: HTMLElement): void {
+  const name = el('input', { type: 'text', placeholder: 'Your name', autocomplete: 'off', maxlength: '40' });
+  const pin = el('input', { type: 'password', placeholder: 'Volunteer PIN', autocomplete: 'off', autocapitalize: 'characters' });
+  const error = el('div', { class: 'error' });
+  const button = el('button', { class: 'btn', type: 'submit' }, 'Start scanning');
+  const form = el('form', { class: 'form' }, el('h1', {}, 'Lunch scanner'), name, pin, button, error);
+  form.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    button.disabled = true;
+    error.textContent = '';
+    try {
+      const session: Session = { pin: pin.value.trim(), scanner: name.value.trim() || 'volunteer' };
+      const { status } = await searchTeams(session.pin, '');
+      if (status === 401) error.textContent = 'Wrong PIN';
+      else if (status === 503) error.textContent = 'Lunch is switched off on the server (check .env)';
+      else showScanner(root, session);
+    } catch {
+      error.textContent = 'Cannot reach the server';
+    }
+    button.disabled = false;
+  });
+  clear(root);
+  root.append(form);
+}
