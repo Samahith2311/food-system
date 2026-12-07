@@ -149,8 +149,27 @@
 .stepper .n { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: clamp(2rem, 1.5rem + 3vw, 2.75rem); font-weight: 800; line-height: 1; }
 .stepper .cap { font-family: var(--font-mono); font-size: var(--fs-micro); font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
 
-.undo { flex: none; padding: 0 16px; font: inherit; font-size: 15px; text-transform: uppercase; background: transparent; color: var(--amber); border: 2px solid var(--amber); }
-.undo:disabled { opacity: 0.35; }
+/* Undo: secondary, greyed once used */
+.undo {
+  flex: none;
+  min-width: 88px;
+  min-height: 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 0 var(--s-3);
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  cursor: pointer;
+}
+.undo .icon { width: 22px; height: 22px; }
+.undo:disabled { color: var(--dim); border-color: var(--line); cursor: default; }
 .manual { display: flex; flex-direction: column; gap: 8px; border-top: 2px dashed #1b2a4a; padding-top: 10px; }
 .manual label { font-size: 11px; color: var(--dim); text-transform: uppercase; }
 .row { display: flex; gap: 8px; }

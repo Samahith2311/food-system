@@ -172,7 +172,7 @@ function buildManualPanel(session: Session, count: () => number, run: RedeemRunn
 function showScanner(root: HTMLElement, session: Session): void {
   const result = buildResult();
   const stepper = buildStepper();
-  const undo = el('button', { class: 'undo', type: 'button', disabled: true }, 'Undo');
+  const undo = el('button', { class: 'undo', type: 'button', disabled: true, 'aria-label': 'Undo last scan' }, svg('0 0 24 24', [['path', { d: 'M9 14L4 9l5-5' }], ['path', { d: 'M4 9h10.5a5.5 5.5 0 0 1 0 11H11' }]]), el('span', {}, 'Undo'));
   let busy = false;
   let last: { scanId: number; teamName: string; count: number } | null = null;
   let lastRaw = { text: '', at: 0 };
