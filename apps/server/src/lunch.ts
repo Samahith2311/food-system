@@ -358,3 +358,23 @@ function redeemByShortCode(ctx: LunchCtx, input: string, count: number, scanner:
   if (!verdict.ok) return failFor(ctx, verdict.reason, verdict.teamId, scanner, 'scan', count);
   return takePortions(ctx, verdict.teamId, count, scanner, 'scan', 'short_code');
 }
+
+function mountManualRoute(router: Router, ctx: LunchCtx): void {
+  lunchRoute(router, 'post', '/api/lunch/redeem-manual', scannerGuard(ctx.cfg), (req, res) => {
+    noStore(res);
+    const count = parseCount(req.body?.count);
+    if (count === null) {
+      res.status(400).json({ ok: false, reason: 'bad_request' });
+      return;
+    }
+    const scanner = parseScanner(req.body?.scanner);
+    ensurePasses(ctx.db, ctx.cfg.lunchPortions, ctx.now());
+    if (typeof req.body?.shortCode === 'string' && req.body.shortCode.trim()) {
+      return redeemByShortCode(ctx, req.body.shortCode, count, scanner);
+    }
+    if (typeof req.body?.teamQuery === 'string' && req.body.teamQuery.trim()) {
+      return redeemByTeamQuery(ctx, req.body.teamQuery, count, scanner);
+    }
+    res.status(400).json({ ok: false, reason: 'bad_request' });
+  });
+}
