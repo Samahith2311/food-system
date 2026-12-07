@@ -16,3 +16,23 @@ export function safeEqual(a: string, b: string): boolean {
   bb.copy(pb);
   return timingSafeEqual(pa, pb) && ab.length === bb.length;
 }
+
+/** Route helper: registers a handler, sends its return value as JSON and turns throws into a 500. */
+export function route(
+  router: Router,
+  method: Method,
+  path: string,
+  ...handlers: Array<RequestHandler | ((req: Request, res: Response) => unknown)>
+): void {
+  const last = handlers[handlers.length - 1] as (req: Request, res: Response) => unknown;
+  const guards = handlers.slice(0, -1) as RequestHandler[];
+  router[method](path, ...guards, async (req: Request, res: Response) => {
+    try {
+      const out = await last(req, res);
+      if (out !== undefined && !res.headersSent) res.json(out);
+    } catch (err) {
+      console.error(`[http] ${method.toUpperCase()} ${path} failed`, err);
+      if (!res.headersSent) res.status(500).json({ error: 'server_error' });
+    }
+  });
+}
