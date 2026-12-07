@@ -141,3 +141,36 @@
 .dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s-2); }
 .btn.danger { background: var(--amber); color: var(--on-amber); }
 
+/* Phones: each team becomes a card, the feed tightens to two lines */
+@media (max-width: 640px) {
+  .table-wrap { background: none; box-shadow: none; }
+  .teams, .teams tbody, .teams tr, .teams td { display: block; }
+  .teams thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .teams tbody { display: flex; flex-direction: column; gap: var(--s-2); }
+  .teams tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'team action' 'used used' 'last scans';
+    gap: var(--s-2) var(--s-3);
+    padding: var(--s-4);
+    background: var(--surface-1);
+    border-radius: var(--r-md);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .teams td { height: auto; min-height: 0; padding: 0; border: 0; }
+  .teams td:nth-child(1) { grid-area: team; align-self: center; }
+  .teams td:nth-child(2) { grid-area: used; }
+  .teams td:nth-child(3) { grid-area: last; }
+  .teams td:nth-child(4) { grid-area: scans; justify-self: end; }
+  .teams td:nth-child(5) { grid-area: action; width: auto; }
+  .teams td:nth-child(3)::before, .teams td:nth-child(4)::before {
+    content: attr(data-label) ' ';
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+  .feed-item { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'kind team result' 'kind meta time'; }
+  .feed-item > time, .feed-item > .none { justify-self: end; }
+}
