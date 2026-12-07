@@ -17,3 +17,17 @@ export class ApiError extends Error {
     super(`HTTP ${status}`);
   }
 }
+
+async function getJson<T>(url: string, headers: Record<string, string> = {}, timeoutMs = 8000): Promise<T> {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, { headers, cache: 'no-store', signal: ctl.signal });
+    if (!res.ok) throw new ApiError(res.status, Number(res.headers.get('retry-after') || 0));
+    return (await res.json()) as T;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export type PassSource = { kind: 'token'; token: string } | { kind: 'me'; session: string };
