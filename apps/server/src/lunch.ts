@@ -538,3 +538,14 @@ function mountAdminRelinkRoute(router: Router, ctx: LunchCtx): void {
     return { ok: true, teamKey: team.key, link: `${ctx.cfg.publicUrl}/lunch/${token}` };
   });
 }
+
+/** One CSV cell. A leading = + - @ is neutralised so a team name cannot become a spreadsheet formula. */
+export function csvCell(value: unknown): string {
+  let s = value === null || value === undefined ? '' : String(value);
+  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+export function csvRow(cells: unknown[]): string {
+  return cells.map(csvCell).join(',');
+}
