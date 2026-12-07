@@ -99,3 +99,10 @@ function renderPips(view: View, portions: number, used: number): void {
   }
   for (let i = 0; i < portions; i++) view.pips.append(el('div', { class: i < used ? 'pip used' : 'pip' }));
 }
+
+function renderRing(view: View, msLeft: number, live: boolean): void {
+  const frac = live ? Math.max(0, Math.min(1, msLeft / CODE_WINDOW_MS)) : 0;
+  view.bar.setAttribute('stroke-dashoffset', String(RING_C * (1 - frac)));
+  view.ring.classList.toggle('low', live && msLeft < 5000);
+  setText(view.secs, live ? String(Math.max(0, Math.ceil(msLeft / 1000))) : '--');
+}
