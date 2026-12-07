@@ -19,7 +19,7 @@
   background: var(--text);
   color: var(--bg);
 }
-.tool-head .micro { color: #3a4a66; }
+.tool-head .micro { color: var(--ink-muted); }
 .tool-login .link { align-self: center; }
 .pin-row { position: relative; display: block; }
 .pin-row input { padding-right: 84px; letter-spacing: 0.2em; font-family: var(--font-mono); }
@@ -39,7 +39,6 @@
   cursor: pointer;
 }
 
-/* Volunteer scanner (phones) */
 /* Scanner: camera fills the screen, controls sit in a dock at the bottom (thumb zone). */
 .scan { position: relative; min-height: 100dvh; display: flex; flex-direction: column; background: #000; }
 .scan-head {
@@ -186,7 +185,7 @@
 .manual input::placeholder { color: var(--dim); }
 .manual input:focus { border-color: var(--amber); }
 .manual .code-input { font-family: var(--font-mono); font-size: 1.375rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; }
-.code-form .btn { background: var(--amber); color: #1f1300; }
+.code-form .btn { background: var(--amber); color: var(--on-amber); }
 .hint { margin: 0; font-size: var(--fs-small); color: var(--muted); }
 .matches { display: flex; flex-direction: column; gap: var(--s-2); }
 .match {
@@ -255,11 +254,11 @@
 }
 .result.show { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity var(--t-fast) var(--ease); }
 .result.bad { background: var(--bad); color: var(--on-bad); }
-.result.info { background: #c9d4e5; color: var(--bg); }
+.result.info { background: var(--neutral); color: var(--bg); }
 .result-badge { display: grid; place-items: center; width: clamp(88px, 26vw, 128px); aspect-ratio: 1 / 1; border-radius: 50%; background: currentColor; }
 .result-badge .icon { width: 64%; height: 64%; stroke-width: 5; stroke: var(--ok); }
 .result.bad .result-badge .icon { stroke: var(--bad); }
-.result.info .result-badge .icon { stroke: #c9d4e5; }
+.result.info .result-badge .icon { stroke: var(--neutral); }
 .result.show .result-badge { animation: pop var(--t-slow) var(--ease); }
 @keyframes pop { from { transform: scale(0.6); opacity: 0; } }
 .result .big { max-width: 20ch; font-size: clamp(1.75rem, 1rem + 6vw, 3.25rem); font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; overflow-wrap: anywhere; }

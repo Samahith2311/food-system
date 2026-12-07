@@ -23,6 +23,9 @@
   --on-accent: #04121f;
   --on-ok: #02170a;
   --on-bad: #000000;
+  --on-amber: #1f1300;
+  --neutral: #c9d4e5;
+  --ink-muted: #33435f;
   --qr-tile: #ffffff;
   /* radius */
   --r-sm: 10px;
@@ -247,7 +250,7 @@ button, input { font: inherit; color: inherit; }
 .icon { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .cover-icon { display: none; width: 44px; height: 44px; }
 /* Refreshing: the tile stays white for the split second between codes, with a quiet label. */
-.pass[data-state='refreshing'] .qr-cover { color: #33435f; }
+.pass[data-state='refreshing'] .qr-cover { color: var(--ink-muted); }
 .pass[data-state='refreshing'] .cover-title { font-size: var(--fs-small); font-weight: 600; }
 /* Offline and pass not found: the tile becomes a dark panel, so it can never pass for a code. */
 .pass[data-state='offline'] .qr-frame, .pass[data-state='void'] .qr-frame { background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line-strong); }
