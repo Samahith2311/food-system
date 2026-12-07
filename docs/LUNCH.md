@@ -100,7 +100,7 @@ Print this before the event. If the server or the Wi-Fi goes down, the counter k
 
 | Route | Guard | What it does |
 | --- | --- | --- |
-| `GET /api/lunch/pass/:linkToken` | link token, 6 requests a minute per token | Pass data and the current signed code |
+| `GET /api/lunch/pass/:linkToken` | link token, 30 requests a minute per token | Pass data and the current signed code |
 | `GET /api/lunch/me` | game login | Same data for the logged-in team |
 | `POST /api/lunch/redeem` | `x-scanner-token` | `{code, count?, scanner}` takes portions with one atomic UPDATE |
 | `POST /api/lunch/redeem-manual` | `x-scanner-token` | `{shortCode}` or `{teamQuery}`, plus `count`, `scanner` |

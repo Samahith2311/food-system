@@ -62,6 +62,8 @@ export function initLunch(db: Db): void {
 
 /** Lazily create a pass row for every team that has none (also teams imported later). One statement. */
 export function ensurePasses(db: Db, defaultPortions: number, nowMs: number): void {
+  // Read first: the common case is "nothing to create", and a read never queues behind a scan write.
+  if (!db.prepare('SELECT 1 FROM teams WHERE id NOT IN (SELECT team_id FROM lunch_pass) LIMIT 1').get()) return;
   db.prepare(
     `INSERT INTO lunch_pass (team_id, link_token, portions, used, updated_at)
      SELECT id, lower(hex(randomblob(16))), ?, 0, ?
@@ -148,7 +150,8 @@ export function createRateLimiter(max: number, windowMs: number): RateLimiter {
   };
 }
 
-export const PASS_RATE_MAX = 6;
+/** Per link token. A leader polls about 4 times a minute; the rest is room for retries, reloads and a shared link. */
+export const PASS_RATE_MAX = 30;
 export const PASS_RATE_WINDOW_MS = 60_000;
 
 export type PassPayload = {
