@@ -94,3 +94,25 @@ Print this before the event. If the server or the Wi-Fi goes down, the counter k
 `/admin` has a Lunch section with the totals eaten, one row per team (used / portions, last scan, scan count, manual scans in amber), a portions editor, a **New link** button, and buttons for `links.csv` and `scans.csv`. The portions of a team cannot be set below what it has already eaten. The list of recent scans marks manual scans in amber and failed attempts in red.
 
 `scans.csv` has every attempt, including failures and undo rows: `id, time, team_name, kind, count, scanner, ok, reason, undone_by`.
+
+## API summary
+
+| Route | Guard | What it does |
+| --- | --- | --- |
+| `GET /api/lunch/pass/:linkToken` | link token, 6 requests a minute per token | Pass data and the current signed code |
+| `GET /api/lunch/me` | game login | Same data for the logged-in team |
+| `POST /api/lunch/redeem` | `x-scanner-token` | `{code, count?, scanner}` takes portions with one atomic UPDATE |
+| `POST /api/lunch/redeem-manual` | `x-scanner-token` | `{shortCode}` or `{teamQuery}`, plus `count`, `scanner` |
+| `POST /api/lunch/undo` | `x-scanner-token` | `{scanId}` reverses one good scan, once |
+| `GET /api/lunch/search?q=` | `x-scanner-token` | Team names for the manual box |
+| `GET /api/admin/lunch` | admin token | Totals, teams, recent scans |
+| `PUT /api/admin/lunch/:teamKey` | admin token | `{portions}` |
+| `POST /api/admin/lunch/:teamKey/relink` | admin token | New link token |
+| `GET /api/admin/lunch/links.csv`, `scans.csv` | admin token | CSV exports |
+
+## Troubleshooting
+
+- **Pass says "Offline, reconnecting"**: the phone has no connection. The QR is hidden as soon as its code runs out, and it comes back when the connection does.
+- **"Pass not found"**: the link was replaced. Send the new link, or log in at `/lunch`.
+- **Scanner says "Lunch is switched off"**: check `LUNCH_SECRET` and `LUNCH_SCANNER_TOKEN` in `.env`, then restart the server.
+- **Camera does not start**: use the HTTPS link, allow the camera for the site, reload. The manual boxes work without a camera.
