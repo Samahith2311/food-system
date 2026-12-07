@@ -26,3 +26,20 @@ test('redeem takes one portion and reports what is left', async () => {
   expect(r.body).toMatchObject({ ok: true, teamName: 'Alpha', portions: 4, used: 1, left: 3 });
   expect(passRow(srv.db, teamId(srv.db, 'Alpha')).used).toBe(1);
 });
+
+test('two concurrent redeems for the last portion never exceed the total', async () => {
+  const srv = await setup();
+  const id = teamId(srv.db, 'Bravo');
+  srv.db.prepare('UPDATE lunch_pass SET used = 3 WHERE team_id = ?').run(id);
+  const code = codeFor(srv, 'Bravo');
+  const results = await Promise.all([
+    post(srv, '/api/lunch/redeem', { code, scanner: 'phone1' }),
+    post(srv, '/api/lunch/redeem', { code, scanner: 'phone2' }),
+  ]);
+  const oks = results.filter((r) => r.body.ok === true);
+  const fails = results.filter((r) => r.body.ok === false);
+  expect(oks).toHaveLength(1);
+  expect(fails).toHaveLength(1);
+  expect(fails[0].body.reason).toBe('no_portions_left');
+  expect(passRow(srv.db, id).used).toBe(4);
+});
