@@ -54,6 +54,26 @@
   border-radius: var(--r-xl) var(--r-xl) 0 0;
 }
 
+/* Reticle: thick signal-yellow corners, the rest of the picture dimmed with a flat shadow (no blur, no filter). */
+.reticle {
+  --corner: 24px;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(68vw, 46%, 320px);
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  border-radius: var(--corner);
+  box-shadow: 0 0 0 100vmax var(--scrim);
+  pointer-events: none;
+}
+@supports (width: 1cqh) { .viewport { container-type: size; } .reticle { width: min(68cqw, 62cqh, 320px); } }
+.reticle i { position: absolute; width: 26%; height: 26%; border: 0 solid var(--live); }
+.reticle .tl { top: 0; left: 0; border-top-width: 6px; border-left-width: 6px; border-top-left-radius: var(--corner); }
+.reticle .tr { top: 0; right: 0; border-top-width: 6px; border-right-width: 6px; border-top-right-radius: var(--corner); }
+.reticle .bl { bottom: 0; left: 0; border-bottom-width: 6px; border-left-width: 6px; border-bottom-left-radius: var(--corner); }
+.reticle .br { bottom: 0; right: 0; border-bottom-width: 6px; border-right-width: 6px; border-bottom-right-radius: var(--corner); }
+
 /* Result: full screen for 1.5 s. Dark text on a bright field for sunlight; colour, icon and words together. */
 .result {
   position: fixed;
