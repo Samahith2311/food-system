@@ -96,3 +96,35 @@ function recentTable(rows: RecentScan[]): HTMLElement {
   const head = el('tr', {}, ...['Time', 'Team', 'Kind', 'Count', 'Scanner', 'Result'].map((h) => el('th', {}, h)));
   return el('table', {}, el('thead', {}, head), body);
 }
+
+/** Small Lunch section for the admin page: totals, per-team list, portions editor, CSV buttons. */
+export function renderLunchAdmin(container: HTMLElement, token: string): void {
+  const msg = el('div', { class: 'msg' });
+  const body = el('div');
+  const section = el('section', { class: 'lunch-admin' }, el('h2', {}, 'Lunch'), msg, body);
+  clear(container);
+  container.append(section);
+
+  async function load(): Promise<void> {
+    const res = await adminFetch(token, '/api/admin/lunch');
+    if (res.status === 401) return void (msg.textContent = 'Wrong admin token');
+    if (res.status === 503) return void (msg.textContent = 'Lunch is switched off: check LUNCH_SECRET and LUNCH_SCANNER_TOKEN in .env');
+    if (!res.ok) return void (msg.textContent = 'Could not load lunch data');
+    const data = (await res.json()) as Overview;
+    const refresh = el('button', { type: 'button', onclick: () => void load() }, 'Refresh');
+    const links = el('button', { type: 'button', onclick: () => downloadCsv(token, '/api/admin/lunch/links.csv', 'links.csv').catch(() => (msg.textContent = 'Download failed')) }, 'links.csv');
+    const scans = el('button', { type: 'button', onclick: () => downloadCsv(token, '/api/admin/lunch/scans.csv', 'scans.csv').catch(() => (msg.textContent = 'Download failed')) }, 'scans.csv');
+    const rows = el('tbody');
+    for (const t of data.teams) rows.append(teamRow(token, t, msg, () => void load()));
+    const head = el('tr', {}, ...['Team', 'Used', 'Last scan', 'Scans', 'Portions', ''].map((h) => el('th', {}, h)));
+    clear(body);
+    body.append(
+      el('div', { class: 'totals' }, `Eaten ${data.totals.eaten} of ${data.totals.portions} portions · ${data.totals.teamsEaten} of ${data.totals.teams} teams have eaten`),
+      el('div', { class: 'bar' }, refresh, links, scans),
+      el('table', {}, el('thead', {}, head), rows),
+      el('h2', {}, 'Recent scans'),
+      recentTable(data.recent),
+    );
+  }
+  void load();
+}
