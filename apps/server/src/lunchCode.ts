@@ -31,3 +31,8 @@ export function base32(buf: Buffer): string {
   if (bits > 0) out += B32[(value << (5 - bits)) & 31];
   return out;
 }
+
+function macFor(secret: string, teamId: number, window: number): string {
+  const digest = createHmac('sha256', secret).update(`v1.${teamId}.${window}`).digest();
+  return base32(digest.subarray(0, MAC_BYTES));
+}
