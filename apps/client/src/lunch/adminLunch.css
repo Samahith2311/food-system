@@ -100,6 +100,7 @@
   font-size: var(--fs-micro);
   font-weight: 600;
   color: var(--ink-2);
+  white-space: nowrap;
   border-bottom: 1px solid var(--rule-strong);
 }
 .teams th:first-child { border-top-left-radius: var(--r-lg); }
