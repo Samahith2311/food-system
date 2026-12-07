@@ -182,3 +182,24 @@ function lunchRoute(
 ): void {
   route(router, method, path, ...(handlers as never[]));
 }
+
+function mountPassRoutes(router: Router, ctx: LunchCtx, limiter: RateLimiter): void {
+  lunchRoute(router, 'get', '/api/lunch/pass/:linkToken', (req, res) => {
+    noStore(res);
+    const token = String(req.params.linkToken || '').slice(0, 80);
+    const now = ctx.now();
+    const wait = limiter.hit(`pass:${token}`, now);
+    if (wait) {
+      res.set('Retry-After', String(wait));
+      res.status(429).json({ error: 'rate_limited', retryAfter: wait });
+      return;
+    }
+    ensurePasses(ctx.db, ctx.cfg.lunchPortions, now);
+    const pass = getPassByToken(ctx.db, token);
+    if (!pass) {
+      res.status(404).json({ error: 'not_found' });
+      return;
+    }
+    return buildPassPayload(ctx.cfg, pass, now);
+  });
+}
