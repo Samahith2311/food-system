@@ -75,3 +75,18 @@ body { font-family: var(--font-pixel); font-weight: 700; letter-spacing: 0.04em;
 .short { text-align: center; }
 .short .label { font-size: 10px; color: var(--dim); text-transform: uppercase; }
 .short .value { font-size: clamp(22px, 8vw, 34px); letter-spacing: 0.18em; color: var(--text); margin-left: 0.18em; }
+
+.scanline {
+  position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 5;
+}
+.scanline::before {
+  content: ''; position: absolute; left: 0; right: 0; top: -30%; height: 30%;
+  background: linear-gradient(180deg, transparent, rgba(79, 195, 255, 0.16) 60%, rgba(79, 195, 255, 0.34) 98%, transparent);
+  animation: sweep 7s linear infinite;
+}
+.scanline::after {
+  content: ''; position: absolute; inset: 0;
+  background: repeating-linear-gradient(180deg, rgba(0, 0, 0, 0) 0 2px, rgba(0, 0, 0, 0.18) 2px 3px);
+}
+@keyframes sweep { from { transform: translateY(0); } to { transform: translateY(440%); } }
+@media (prefers-reduced-motion: reduce) { .scanline::before { animation-duration: 14s; } }
