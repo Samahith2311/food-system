@@ -328,51 +328,57 @@ button, input { font: inherit; color: inherit; }
   .qr-slot { height: var(--qr-size); }
 }
 
-.center-note { min-height: 100dvh; display: flex; align-items: center; justify-content: center; text-align: center; padding: var(--s-5); color: var(--amber); }
-
 /* Forms and buttons shared by the three login screens */
-.form { width: min(100%, 420px); margin: 0 auto; padding: var(--s-6) var(--s-4); display: flex; flex-direction: column; gap: var(--s-4); }
-.form h1 { font-size: var(--fs-title); line-height: 1.15; font-weight: 700; letter-spacing: -0.01em; margin: 0; }
-.field { display: flex; flex-direction: column; gap: var(--s-2); }
-.field-label { font-family: var(--font-mono); font-size: var(--fs-micro); font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
-.form input, .input {
-  width: 100%;
-  min-height: 54px;
-  padding: 0 var(--s-4);
-  font-size: max(1rem, 16px);
-  background: var(--surface-2);
-  color: var(--text);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-sm);
-}
-.form input::placeholder, .input::placeholder { color: var(--dim); }
-.form input:focus, .input:focus { border-color: var(--accent); }
-.btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2);
-  min-height: 56px;
-  padding: 0 var(--s-5);
-  font-size: 1.0625rem;
-  font-weight: 650;
-  background: var(--accent);
-  color: var(--on-accent);
-  border: 0;
-  border-radius: var(--r-md);
-  cursor: pointer;
-  transition: transform var(--t-fast) var(--ease);
-}
-.btn:active { transform: scale(0.98); }
-.btn:disabled { opacity: 0.5; cursor: default; transform: none; }
-.btn.secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--line-strong); }
-.btn.light { background: var(--text); color: var(--bg); }
-.lede { margin: 0; color: var(--muted); font-size: var(--fs-small); }
 .login-screen {
   min-height: 100dvh;
   display: grid;
   place-items: center;
-  padding: max(var(--s-4), env(safe-area-inset-top)) var(--s-4) max(var(--s-4), env(safe-area-inset-bottom));
+  padding: max(var(--s-4), env(safe-area-inset-top)) max(var(--s-4), env(safe-area-inset-right)) max(var(--s-4), env(safe-area-inset-bottom)) max(var(--s-4), env(safe-area-inset-left));
 }
-.login-badge { display: flex; align-items: center; gap: var(--s-2); }
-.login-badge .icon { width: 22px; height: 22px; }
+.form { width: min(100%, 420px); margin: 0 auto; display: flex; flex-direction: column; gap: var(--s-4); }
+.form h1 { margin: 0; font-family: var(--font-display); font-size: var(--fs-title); font-weight: 600; line-height: 1.1; }
+.lede { margin: 0; font-size: var(--fs-small); line-height: 1.45; color: var(--ink-2); }
+.field { display: flex; flex-direction: column; gap: var(--s-2); }
+.field-label { font-size: var(--fs-small); font-weight: 600; color: var(--ink-2); }
+.form input, .input {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 var(--s-4);
+  font-size: max(1rem, 16px);
+  background: var(--plate);
+  color: var(--ink);
+  border: 2px solid var(--rule-strong);
+  border-radius: var(--r-sm);
+  transition: border-color var(--t-fast) var(--ease);
+}
+.form input::placeholder, .input::placeholder { color: var(--ink-3); }
+.form input:focus, .input:focus { border-color: var(--ink); }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: 56px;
+  padding: 0 var(--s-6);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  background: var(--ink);
+  color: var(--plate);
+  border: 0;
+  border-radius: var(--r-md);
+  cursor: pointer;
+  transition: transform var(--t-fast) var(--ease), opacity var(--t-fast) var(--ease);
+}
+.btn:hover { opacity: 0.88; }
+.btn:active { transform: scale(0.98); }
+.btn:disabled { opacity: 0.5; cursor: default; transform: none; }
+.btn.secondary { background: var(--plate); color: var(--ink); box-shadow: inset 0 0 0 2px var(--rule-strong); }
+.btn.light { background: var(--on-staff); color: var(--staff); }
+/* Errors: the live region always exists; when empty it takes no room (the negative margin cancels one gap). */
+.error { margin: 0; font-size: var(--fs-small); font-weight: 500; color: var(--bad-ink); }
+.error:empty { margin-top: calc(-1 * var(--s-4)); }
+.link { display: inline-flex; align-items: center; align-self: center; min-height: var(--tap); color: var(--ink-2); font-size: var(--fs-small); text-decoration: underline; text-underline-offset: 3px; }
+.link:hover { color: var(--ink); }
 
 /* Leader login is a ticket (cyan, notched); the volunteer scanner login is a flat tool panel. */
 .ticket-login {
