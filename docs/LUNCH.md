@@ -80,3 +80,17 @@ Set up 2 or 3 scanner phones at the counter. Each volunteer opens `/lunch/scan` 
 
 - The **Undo** button reverses the last successful scan on that phone, once. A second tap says "already undone".
 - To fix an older mistake, give the team one extra portion in the admin page (portions editor).
+
+## Printed backup list
+
+Print this before the event. If the server or the Wi-Fi goes down, the counter keeps serving from paper.
+
+1. Open `links.csv` in a spreadsheet and keep only the `team_name` column (delete the link column before printing, because links are secrets).
+2. Add one column per portion with an empty box (4 columns by default), then print on A4.
+3. At the counter, tick a box for every portion served. After the event, enter nothing back; the server list is the record while it is up.
+
+## Admin page
+
+`/admin` has a Lunch section with the totals eaten, one row per team (used / portions, last scan, scan count, manual scans in amber), a portions editor, a **New link** button, and buttons for `links.csv` and `scans.csv`. The portions of a team cannot be set below what it has already eaten. The list of recent scans marks manual scans in amber and failed attempts in red.
+
+`scans.csv` has every attempt, including failures and undo rows: `id, time, team_name, kind, count, scanner, ok, reason, undone_by`.
