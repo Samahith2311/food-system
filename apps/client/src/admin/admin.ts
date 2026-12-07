@@ -2,24 +2,55 @@ import '../lunch/lunch.css';
 import { clear, el } from '../ui/dom';
 import { renderLunchAdmin } from '../lunch/adminLunch';
 
-/** Stand-in admin page: admin token (kept in memory), then the Lunch section. */
+function open(root: HTMLElement, token: string): void {
+  const holder = el('main', { class: 'admin-page' });
+  clear(root);
+  root.append(holder);
+  renderLunchAdmin(holder, token);
+}
+
+/** Admin page: personal login (email + password), or the shared admin token. Kept in memory only. */
 export function mountAdmin(root: HTMLElement): void {
+  const email = el('input', { id: 'admin-email', type: 'email', autocomplete: 'username', autocapitalize: 'off', spellcheck: 'false' });
+  const password = el('input', { id: 'admin-password', type: 'password', autocomplete: 'current-password' });
   const token = el('input', { id: 'admin-token', type: 'password', autocomplete: 'off', spellcheck: 'false' });
+  const error = el('div', { class: 'msg', role: 'alert' });
   const button = el('button', { class: 'btn', type: 'submit' }, 'Open admin');
-  const form = el(
-    'form',
-    { class: 'form admin-login' },
-    el('span', { class: 'micro' }, 'For organisers'),
-    el('h1', {}, 'Admin'),
-    el('label', { class: 'field', for: 'admin-token' }, el('span', { class: 'field-label' }, 'Admin token'), token),
-    button,
+  const personal = el(
+    'div',
+    { class: 'admin-fields' },
+    el('label', { class: 'field', for: 'admin-email' }, el('span', { class: 'field-label' }, 'Email'), email),
+    el('label', { class: 'field', for: 'admin-password' }, el('span', { class: 'field-label' }, 'Password'), password),
   );
-  form.addEventListener('submit', (ev) => {
+  const shared = el('div', { class: 'admin-fields', hidden: true }, el('label', { class: 'field', for: 'admin-token' }, el('span', { class: 'field-label' }, 'Admin token'), token));
+  let useToken = false;
+  const toggle = el('button', { class: 'btn secondary', type: 'button' }, 'Use the admin token instead');
+  toggle.addEventListener('click', () => {
+    useToken = !useToken;
+    personal.hidden = useToken;
+    shared.hidden = !useToken;
+    toggle.textContent = useToken ? 'Use email and password' : 'Use the admin token instead';
+    error.textContent = '';
+  });
+  const form = el('form', { class: 'form admin-login' }, el('span', { class: 'micro' }, 'For organisers'), el('h1', {}, 'Admin'), personal, shared, error, button, toggle);
+  form.addEventListener('submit', async (ev) => {
     ev.preventDefault();
-    const holder = el('main', { class: 'admin-page' });
-    clear(root);
-    root.append(holder);
-    renderLunchAdmin(holder, token.value.trim());
+    error.textContent = '';
+    if (useToken) return open(root, token.value.trim());
+    button.disabled = true;
+    try {
+      const res = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.value, password: password.value }),
+      });
+      if (res.ok) return open(root, ((await res.json()) as { token: string }).token);
+      error.textContent = res.status === 429 ? 'Too many tries. Wait a minute.' : 'Wrong email or password';
+    } catch {
+      error.textContent = 'Cannot reach the server';
+    } finally {
+      button.disabled = false;
+    }
   });
   clear(root);
   root.append(el('main', { class: 'login-screen' }, form));
