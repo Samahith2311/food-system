@@ -16,3 +16,25 @@ export type TestServer = {
   clock: { now: number };
   close: () => Promise<void>;
 };
+
+export async function startTestServer(over: Partial<Config> = {}, teams = ['Alpha', 'Bravo', 'Charlie']): Promise<TestServer> {
+  const db = openDb(':memory:');
+  importTeams(db, teams.map((name) => ({ name, leaderEmail: `${name.toLowerCase()}@example.org`, password: `pw-${name}` })));
+  const cfg: Config = {
+    port: 0,
+    dbPath: ':memory:',
+    publicUrl: 'https://event.example.net',
+    adminToken: ADMIN,
+    lunchSecret: SECRET,
+    lunchScannerToken: PIN,
+    lunchPortions: 4,
+    ...over,
+  };
+  const clock = { now: 1_700_000_000_000 };
+  const app = createApp({ db, cfg, now: () => clock.now });
+  const server: Server = await new Promise((resolve) => {
+    const s = app.listen(0, () => resolve(s));
+  });
+  const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  return { base, db, cfg, clock, close: () => new Promise((r) => server.close(() => r())) };
+}
