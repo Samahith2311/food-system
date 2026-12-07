@@ -103,3 +103,14 @@ test('team search is logged as manual, a short code is verified like a QR', asyn
   expect(wrong.body).toMatchObject({ ok: false, reason: 'bad_code' });
   expect(PIN).toBeTruthy();
 });
+
+test('every attempt is logged, including failures', async () => {
+  const srv = await setup();
+  await post(srv, '/api/lunch/redeem', { code: 'garbage', scanner: 'Asha' });
+  await post(srv, '/api/lunch/redeem', { code: codeFor(srv, 'Alpha'), scanner: 'Asha' });
+  const rows = srv.db.prepare('SELECT ok, reason FROM lunch_scans ORDER BY id').all();
+  expect(rows).toEqual([
+    { ok: 0, reason: 'bad_code' },
+    { ok: 1, reason: null },
+  ]);
+});
