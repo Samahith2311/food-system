@@ -1,61 +1,112 @@
-/* Live Pass design tokens: every colour, surface, radius, space, shadow, motion and type size
-   used by lunch.css, scanner.css and adminLunch.css lives here. Midnight canvas, cyan = live,
-   amber = warning or manual. Type sizes are rem-based so they follow the phone's font setting. */
+/* Counter signage design tokens. Every colour, surface, radius, space, shadow, motion and type size
+   used by lunch.css, scanner.css and adminLunch.css lives in this one block.
+   Light, high-contrast plates and carbon ink so the pass and scanner read in direct sun.
+   Colour only ever means status: live (yellow), ok (green), bad (red), warn (amber, manual), info (blue).
+   Type sizes are rem-based so they follow the phone's font setting. */
 :root {
-  color-scheme: dark;
-  /* colour */
-  --bg: #0a1020;
-  --surface-1: #101a33;
-  --surface-2: #17233f;
-  --surface-3: #22304f;
-  --line: rgba(170, 196, 235, 0.14);
-  --line-strong: rgba(170, 196, 235, 0.3);
-  --text: #f4faff;
-  --muted: #b3c3dc;
-  --dim: #8499ba;
-  --accent: #4fc3ff;
-  --accent-soft: rgba(79, 195, 255, 0.14);
-  --amber: #ffb347;
-  --amber-soft: rgba(255, 179, 71, 0.14);
-  --ok: #3ddc84;
-  --bad: #ff6464;
-  --bad-soft: rgba(255, 100, 100, 0.14);
-  --on-accent: #04121f;
-  --on-ok: #02170a;
-  --on-bad: #000000;
-  --on-amber: #1f1300;
-  --neutral: #c9d4e5;
-  --ink-muted: #33435f;
+  color-scheme: light;
+  /* colour: paper and ink */
+  --paper: #edefec;
+  --plate: #ffffff;
+  --plate-2: #f5f6f4;
+  --plate-3: #e2e5e1;
+  --ink: #101214;
+  --ink-2: #3c4146;
+  --ink-3: #5c636a;
+  --rule: rgba(16, 18, 20, 0.12);
+  --rule-strong: rgba(16, 18, 20, 0.3);
+  /* colour: status roles (fill, text on fill, ink on plates, tint) */
+  --live: #ffd21f;
+  --on-live: #101214;
+  --live-tint: #fff5c7;
+  --ok: #34d27b;
+  --on-ok: #08140d;
+  --ok-ink: #0b6b36;
+  --ok-tint: #ddf6e7;
+  --bad: #a50f1c;
+  --on-bad: #ffffff;
+  --bad-ink: #a50f1c;
+  --bad-tint: #fbe7e8;
+  --warn: #ffb020;
+  --on-warn: #101214;
+  --warn-ink: #8a5300;
+  --warn-tint: #fff1d6;
+  --info: #0b5fd6;
+  --on-info: #ffffff;
+  --info-ink: #0b5fd6;
+  --info-tint: #e3edfc;
+  /* colour: staff surfaces (volunteer login and camera chrome) */
+  --staff: #101214;
+  --staff-2: #1c1f23;
+  --staff-3: #2c3035;
+  --on-staff: #f4f5f2;
+  --on-staff-2: #b9bec4;
+  --staff-rule: rgba(244, 245, 242, 0.16);
+  --scrim: rgba(16, 18, 20, 0.56);
+  --video: #000000;
   --qr-tile: #ffffff;
   /* radius */
-  --r-sm: 10px;
-  --r-md: 16px;
-  --r-lg: 26px;
+  --r-xs: 4px;
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 24px;
   --r-pill: 999px;
   /* spacing */
   --s-1: 4px;
   --s-2: 8px;
   --s-3: 12px;
   --s-4: 16px;
-  --s-5: 24px;
-  --s-6: 32px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-7: 32px;
+  --s-8: 48px;
+  /* sizes */
+  --tap: 48px;
+  --tap-dock: 56px;
+  --sign-border: 3px;
   /* depth */
-  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 16px rgba(0, 0, 0, 0.22);
-  --shadow-2: 0 2px 4px rgba(0, 0, 0, 0.3), 0 18px 40px rgba(0, 0, 0, 0.4);
+  --shadow-plate: 0 1px 0 rgba(16, 18, 20, 0.06), 0 8px 24px rgba(16, 18, 20, 0.08);
+  --shadow-lift: 0 2px 4px rgba(16, 18, 20, 0.12), 0 16px 48px rgba(16, 18, 20, 0.24);
   /* motion */
   --t-fast: 150ms;
   --t-med: 220ms;
   --t-slow: 300ms;
-  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
   /* type */
+  --font-display: 'DIN Alternate', 'Bahnschrift', 'DIN Condensed', 'Avenir Next Condensed', 'Roboto Condensed', 'Arial Narrow', system-ui, sans-serif;
   --font-text: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', 'Roboto Mono', Menlo, Consolas, monospace;
-  --fs-micro: clamp(0.6875rem, 0.62rem + 0.3vw, 0.75rem);
-  --fs-small: clamp(0.8125rem, 0.76rem + 0.3vw, 0.875rem);
-  --fs-body: clamp(0.9375rem, 0.9rem + 0.3vw, 1.0625rem);
-  --fs-title: clamp(1.25rem, 1rem + 1.6vw, 1.75rem);
-  --fs-display: clamp(1.75rem, 1.2rem + 3vw, 2.75rem);
-  --fs-huge: clamp(3rem, 1.5rem + 9vw, 6rem);
+  --fs-micro: clamp(0.75rem, 0.72rem + 0.15vw, 0.8125rem);
+  --fs-small: clamp(0.875rem, 0.84rem + 0.2vw, 0.9375rem);
+  --fs-body: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+  --fs-lead: clamp(1.125rem, 1rem + 0.6vw, 1.375rem);
+  --fs-title: clamp(1.5rem, 1.2rem + 1.5vw, 2rem);
+  --fs-team: clamp(1.625rem, 1.2rem + 2.4vw, 2.5rem);
+  --fs-code: clamp(1.75rem, 1.3rem + 2.4vw, 2.5rem);
+  --fs-display: clamp(2.5rem, 1.6rem + 4.5vw, 4.5rem);
+  --fs-huge: clamp(4.5rem, 2.5rem + 14vw, 10rem);
+  /* temporary aliases for rules not yet rewritten */
+  --bg: var(--paper);
+  --surface-1: var(--plate);
+  --surface-2: var(--plate-2);
+  --surface-3: var(--plate-3);
+  --line: var(--rule);
+  --line-strong: var(--rule-strong);
+  --text: var(--ink);
+  --muted: var(--ink-2);
+  --dim: var(--ink-3);
+  --accent: var(--info);
+  --accent-soft: var(--info-tint);
+  --amber: var(--warn-ink);
+  --amber-soft: var(--warn-tint);
+  --bad-soft: var(--bad-tint);
+  --on-accent: var(--on-info);
+  --on-amber: var(--on-warn);
+  --neutral: var(--plate-3);
+  --ink-muted: var(--ink-3);
+  --shadow-1: var(--shadow-plate);
+  --shadow-2: var(--shadow-lift);
 }
 /* Base */
 *, *::before, *::after { box-sizing: border-box; }
