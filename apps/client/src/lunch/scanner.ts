@@ -78,11 +78,12 @@ function buildStepper(): { node: HTMLElement; get(): number; reset(): void } {
   return { node, get: () => n, reset: () => set(1) };
 }
 
-/** Camera preview with the reticle. A blocked or missing camera shows a clear message instead. */
-function buildCameraPanel(onRaw: (text: string) => void): { node: HTMLElement; stop(): void } {
+/** Camera preview with the reticle. A blocked or missing camera shows a clear message instead and calls onFail. */
+function buildCameraPanel(onRaw: (text: string) => void, onFail: () => void): { node: HTMLElement; stop(): void } {
   const video = el('video', { playsinline: true, muted: true, autoplay: true });
   const note = el('div', { class: 'cam-note' }, 'Starting camera');
-  const viewport = el('div', { class: 'viewport' }, video, el('div', { class: 'reticle' }), note);
+  const reticle = el('div', { class: 'reticle', 'aria-hidden': 'true' }, el('i', { class: 'tl' }), el('i', { class: 'tr' }), el('i', { class: 'bl' }), el('i', { class: 'br' }));
+  const viewport = el('div', { class: 'viewport' }, video, reticle, note);
   let stopper: { stop(): void } | null = null;
   startCamera(video, onRaw)
     .then((s) => {
@@ -91,9 +92,13 @@ function buildCameraPanel(onRaw: (text: string) => void): { node: HTMLElement; s
     })
     .catch((err) => {
       const kind = err instanceof CameraProblem ? err.kind : 'failed';
-      note.textContent = cameraProblemText(kind);
+      const alert = svg('0 0 24 24', [['path', { d: 'M12 3.5l9.5 16.5h-19z' }], ['path', { d: 'M12 10v4.5M12 17.5v.01' }]]);
+      clear(note);
+      note.setAttribute('role', 'alert');
+      note.append(alert, el('p', {}, cameraProblemText(kind)));
       video.remove();
-      viewport.querySelector('.reticle')?.remove();
+      reticle.remove();
+      onFail();
     });
   return { node: viewport, stop: () => stopper?.stop() };
 }
@@ -221,20 +226,30 @@ function showScanner(root: HTMLElement, session: Session): void {
     }
   });
 
-  const camera = buildCameraPanel(onRaw);
-  window.addEventListener('pagehide', () => camera.stop());
-  clear(root);
-  root.append(
-    el(
-      'div',
-      { class: 'scan' },
-      el('div', { class: 'scan-head' }, el('span', {}, 'Lunch scanner'), el('span', {}, session.scanner)),
-      camera.node,
-      el('div', { class: 'controls' }, stepper.node, undo),
-      buildManualPanel(session, stepper.get, run),
-    ),
-    result.node,
+  const manual = buildManualPanel(session, stepper.get, run);
+  manual.id = 'manual-panel';
+  const toggle = el(
+    'button',
+    { class: 'manual-toggle', type: 'button', 'aria-expanded': 'false', 'aria-controls': 'manual-panel' },
+    svg('0 0 24 24', [['rect', { x: 2.5, y: 6, width: 19, height: 12, rx: 2 }], ['path', { d: 'M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M8 14h8' }]]),
+    el('span', {}, 'Type code or find team'),
   );
+  const screen = el('main', { class: 'scan' });
+  toggle.addEventListener('click', () => {
+    const open = screen.classList.toggle('manual-open');
+    toggle.setAttribute('aria-expanded', String(open));
+    if (open) manual.querySelector('input')?.focus();
+  });
+
+  const camera = buildCameraPanel(onRaw, () => screen.classList.add('no-camera'));
+  window.addEventListener('pagehide', () => camera.stop());
+  screen.append(
+    el('header', { class: 'scan-head' }, el('span', { class: 'scan-title' }, bracketsIcon(), 'Lunch scanner'), el('span', { class: 'scan-who' }, session.scanner)),
+    camera.node,
+    el('section', { class: 'dock', 'aria-label': 'Scan controls' }, el('div', { class: 'dock-row' }, stepper.node, undo), toggle, manual),
+  );
+  clear(root);
+  root.append(screen, result.node);
 }
 
 /** Corner-bracket viewfinder mark, used on the volunteer screens. */
