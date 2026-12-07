@@ -161,6 +161,47 @@
 /* Session tally: calm, one line, counted on this phone only */
 .tally { margin: 0; font-size: var(--fs-small); font-weight: 500; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 
+/* Manual toggle: full width, amber edge, because a team picked by hand is logged as manual. */
+.manual-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: var(--tap-dock);
+  background: var(--warn-tint);
+  color: var(--ink);
+  border: 0;
+  border-radius: var(--r-lg);
+  box-shadow: inset 0 0 0 2px var(--warn);
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform var(--t-fast) var(--ease);
+}
+.manual-toggle:active { transform: scale(0.98); }
+.manual-toggle .icon { width: 22px; height: 22px; }
+.scan.manual-open .manual-toggle, .scan.no-camera .manual-toggle { display: none; }
+
+/* Manual sheet: hidden until opened; rises a few pixels as it appears (transform and opacity only). */
+.sheet { display: none; flex-direction: column; gap: var(--s-3); padding-bottom: var(--s-3); border-bottom: 1px solid var(--rule); }
+.scan.manual-open .sheet { display: flex; animation: sheet-in var(--t-med) var(--ease); }
+@keyframes sheet-in { from { opacity: 0; transform: translateY(12px); } }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
+.sheet-title { margin: 0; font-family: var(--font-display); font-size: var(--fs-lead); font-weight: 600; line-height: 1.15; }
+.sheet-close {
+  flex: none;
+  width: var(--tap);
+  height: var(--tap);
+  display: grid;
+  place-items: center;
+  background: var(--plate-2);
+  color: var(--ink);
+  border: 0;
+  border-radius: var(--r-md);
+  cursor: pointer;
+}
+.sheet-close .icon { width: 22px; height: 22px; }
+.scan.no-camera .sheet-close { display: none; }
+
 /* Result: full screen for 1.5 s. Dark text on a bright field for sunlight; colour, icon and words together. */
 .result {
   position: fixed;
