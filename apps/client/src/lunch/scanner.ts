@@ -67,14 +67,19 @@ function buildResult(): { node: HTMLElement; api: ResultView } {
 
 function buildStepper(): { node: HTMLElement; get(): number; reset(): void } {
   let n = 1;
-  const num = el('div', { class: 'n' }, '1');
+  const num = el('div', { class: 'n', 'aria-live': 'polite' }, '1');
+  const cap = el('div', { class: 'cap' }, 'portion');
+  const minus = el('button', { type: 'button', 'aria-label': 'Fewer portions', onclick: () => set(n - 1) }, svg('0 0 24 24', [['path', { d: 'M5 12h14' }]]));
+  const plus = el('button', { type: 'button', 'aria-label': 'More portions', onclick: () => set(n + 1) }, svg('0 0 24 24', [['path', { d: 'M5 12h14M12 5v14' }]]));
   const set = (v: number) => {
     n = Math.max(1, Math.min(MAX_STEP, v));
     num.textContent = String(n);
+    cap.textContent = n === 1 ? 'portion' : 'portions';
+    minus.disabled = n <= 1;
+    plus.disabled = n >= MAX_STEP;
   };
-  const minus = el('button', { type: 'button', 'aria-label': 'Fewer portions', onclick: () => set(n - 1) }, '-');
-  const plus = el('button', { type: 'button', 'aria-label': 'More portions', onclick: () => set(n + 1) }, '+');
-  const node = el('div', { class: 'stepper' }, minus, el('div', {}, num, el('div', { class: 'cap' }, 'portions')), plus);
+  set(1);
+  const node = el('div', { class: 'stepper', role: 'group', 'aria-label': 'Portions for this scan' }, minus, el('div', { class: 'stepper-mid' }, num, cap), plus);
   return { node, get: () => n, reset: () => set(1) };
 }
 
