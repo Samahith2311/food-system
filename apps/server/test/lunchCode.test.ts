@@ -47,3 +47,14 @@ test('a code from the future window is not accepted', () => {
   const code = mintCode(SECRET, 7, T0 + 3 * WINDOW_MS);
   expect(verifyCode(SECRET, code, T0)).toMatchObject({ ok: false, reason: 'bad_code' });
 });
+
+test('short code round trip, no look-alike characters', () => {
+  const w = windowOf(T0);
+  const code = shortCode(SECRET, 12, w);
+  expect(code).toMatch(/^[A-HJ-NP-Z2-9]{6}$/);
+  expect(verifyShortCode(SECRET, code, T0, [3, 12, 40])).toEqual({ ok: true, teamId: 12, window: w });
+  expect(verifyShortCode(SECRET, code.toLowerCase().split('').join(' '), T0, [3, 12, 40])).toMatchObject({ ok: true, teamId: 12 });
+  expect(verifyShortCode(SECRET, code, T0 + WINDOW_MS, [12])).toMatchObject({ ok: true });
+  expect(verifyShortCode(SECRET, code, T0 + 5 * WINDOW_MS, [12])).toMatchObject({ ok: false, reason: 'expired' });
+  expect(verifyShortCode(SECRET, 'ZZZZZZ', T0, [12])).toMatchObject({ ok: false, reason: 'bad_code' });
+});
