@@ -86,3 +86,34 @@
 .chip[aria-pressed='true'] { background: var(--ink); color: var(--plate); box-shadow: none; }
 .chip-n { font-family: var(--font-mono); font-size: var(--fs-micro); font-weight: 500; font-variant-numeric: tabular-nums; color: var(--ink-3); }
 .chip[aria-pressed='true'] .chip-n { color: var(--plate-3); }
+
+/* Teams table: dense on large screens, sticky header, ink segments for used portions, manual scans in amber. */
+.table-wrap { border-radius: var(--r-lg); background: var(--plate); box-shadow: inset 0 0 0 1px var(--rule); }
+.teams { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--fs-small); }
+.teams th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: var(--s-3) var(--s-4);
+  text-align: left;
+  background: var(--plate-2);
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  color: var(--ink-2);
+  border-bottom: 1px solid var(--rule-strong);
+}
+.teams th:first-child { border-top-left-radius: var(--r-lg); }
+.teams th:last-child { border-top-right-radius: var(--r-lg); }
+.teams td { height: 56px; padding: var(--s-2) var(--s-4); border-bottom: 1px solid var(--rule); vertical-align: middle; }
+.teams tr:last-child td { border-bottom: 0; }
+.teams tbody tr:hover td { background: var(--plate-2); }
+.team-cell { font-weight: 600; font-size: var(--fs-body); overflow-wrap: anywhere; }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.desk .manual { color: var(--warn-ink); font-weight: 600; }
+.none { color: var(--ink-3); }
+.actions { text-align: right; width: 1%; white-space: nowrap; }
+.portion-cell { display: inline-flex; align-items: center; gap: var(--s-3); white-space: nowrap; }
+.segs { display: inline-grid; grid-template-columns: repeat(4, 16px); gap: var(--s-1); }
+.seg { height: 12px; border-radius: 2px; background: var(--plate-3); }
+.seg.on { background: var(--ink); }
+.portion-cell.full .mono { color: var(--ink-3); }
