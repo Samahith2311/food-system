@@ -26,3 +26,14 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     lunchPortions: intEnv(env.LUNCH_PORTIONS, 4) || 4,
   };
 }
+
+const EXAMPLE_VALUES = ['change-me', 'changeme', 'change_me', 'example', 'your-secret', 'replace-me', 'secret', 'password'];
+
+/** Same style of check as ADMIN_TOKEN: missing, too short or an example value. */
+export function secretProblem(name: string, value: string): string | null {
+  if (!value) return `${name} is missing`;
+  const v = value.trim().toLowerCase();
+  if (v.length < 16) return `${name} is too short (use at least 16 characters)`;
+  if (EXAMPLE_VALUES.some((e) => v.includes(e))) return `${name} is still an example value`;
+  return null;
+}
