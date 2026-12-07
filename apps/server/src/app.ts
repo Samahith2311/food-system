@@ -14,11 +14,16 @@ export type AppDeps = { db: Db; cfg: Config; now?: () => number };
 export function createApp({ db, cfg, now = Date.now }: AppDeps): Express {
   const app = express();
   app.disable('x-powered-by');
+  app.set('trust proxy', 'loopback'); // Funnel or a tunnel connects from this machine, so req.ip is the real phone
   app.use(express.json({ limit: '100kb' }));
   const sessions = createSessions();
   const router = express.Router();
 
-  route(router, 'get', '/api/health', () => ({ ok: true }));
+  route(router, 'get', '/api/health', (_req, res) => {
+    res.set('Cache-Control', 'no-store');
+    db.prepare('SELECT 1').get(); // throws (-> 500) if the database is not usable
+    return { ok: true, uptimeSec: Math.round(process.uptime()) };
+  });
   mountLogin(router, db, sessions);
   mountAdminLogin(router, db, now);
 
@@ -37,7 +42,9 @@ export function createApp({ db, cfg, now = Date.now }: AppDeps): Express {
 export function mountClient(app: Express): void {
   const dist = join(dirname(fileURLToPath(import.meta.url)), '../../client/dist');
   if (!existsSync(dist)) return;
-  app.use(express.static(dist));
+  // Hashed build files never change, so phones keep them; index.html is always re-checked.
+  app.use('/assets', express.static(join(dist, 'assets'), { immutable: true, maxAge: '365d', fallthrough: false }));
+  app.use(express.static(dist, { maxAge: 0 }));
   app.get(/^\/(?!api\/).*/, (_req, res) => res.sendFile(join(dist, 'index.html')));
 }
 
