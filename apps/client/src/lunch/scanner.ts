@@ -112,9 +112,9 @@ type RedeemRunner = (run: () => Promise<{ status: number; data: ScanReply }>) =>
 
 /** Type-the-code box and team search box for the manual path. */
 function buildManualPanel(session: Session, count: () => number, run: RedeemRunner): HTMLElement {
-  const code = el('input', { type: 'text', inputmode: 'text', maxlength: '8', placeholder: 'ABC234', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false' });
-  const go = el('button', { class: 'btn', type: 'submit' }, 'Go');
-  const codeForm = el('form', { class: 'row' }, code, go);
+  const code = el('input', { id: 'manual-code', class: 'code-input', type: 'text', inputmode: 'text', maxlength: '8', placeholder: 'ABC234', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false' });
+  const go = el('button', { class: 'btn', type: 'submit' }, 'Use code');
+  const codeForm = el('form', { class: 'row code-form' }, code, go);
   codeForm.addEventListener('submit', (ev) => {
     ev.preventDefault();
     const typed = code.value.trim();
@@ -123,7 +123,7 @@ function buildManualPanel(session: Session, count: () => number, run: RedeemRunn
     void run(() => redeemManual(session.pin, { shortCode: typed }, count(), session.scanner));
   });
 
-  const search = el('input', { type: 'search', placeholder: 'Team name', autocomplete: 'off', spellcheck: 'false' });
+  const search = el('input', { id: 'manual-search', class: 'search-input', type: 'search', placeholder: 'Team name', autocomplete: 'off', spellcheck: 'false' });
   const matches = el('div', { class: 'matches' });
   let timer: number | undefined;
   search.addEventListener('input', () => {
@@ -147,13 +147,13 @@ function buildManualPanel(session: Session, count: () => number, run: RedeemRunn
                   void run(() => redeemManual(session.pin, { teamQuery: t.name }, count(), session.scanner));
                 },
               },
-              el('span', {}, t.name),
-              el('span', {}, `${t.left} left`),
+              el('span', { class: 'match-name' }, t.name),
+              el('span', { class: t.left > 0 ? 'match-left' : 'match-left none' }, `${t.left} left`),
             ),
           );
         }
       } catch {
-        matches.append(el('div', { class: 'cam-note' }, 'Cannot reach the server'));
+        matches.append(el('p', { class: 'match-note' }, 'Cannot reach the server'));
       }
     }, 250);
   });
@@ -161,10 +161,11 @@ function buildManualPanel(session: Session, count: () => number, run: RedeemRunn
   return el(
     'div',
     { class: 'manual' },
-    el('label', {}, 'Type the 6-letter code'),
+    el('label', { class: 'field-label', for: 'manual-code' }, 'Type the 6-character code'),
     codeForm,
-    el('label', {}, 'Or search the team (logged as manual)'),
+    el('label', { class: 'field-label', for: 'manual-search' }, 'Or search the team'),
     search,
+    el('p', { class: 'hint' }, 'A team picked from the list is logged as a manual scan.'),
     matches,
   );
 }

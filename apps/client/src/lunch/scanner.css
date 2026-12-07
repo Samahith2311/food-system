@@ -67,7 +67,7 @@
 }
 .scan-head .icon { width: 18px; height: 18px; }
 .scan-who { max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-mono); color: var(--muted); }
-.viewport { position: relative; flex: 1 0 auto; min-height: 52dvh; overflow: hidden; background: #000; container-type: size; }
+.viewport { position: relative; flex: 1 0 auto; min-height: 52dvh; overflow: hidden; background: #000; }
 .viewport video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 /* Viewfinder: corner brackets, the rest of the picture dimmed with a flat shadow (no blur, no filter). */
 .reticle {
@@ -75,14 +75,13 @@
   position: absolute;
   left: 50%;
   top: 50%;
-  width: min(62vw, 300px);
+  width: min(66vw, 44dvh, 320px);
   aspect-ratio: 1 / 1;
   transform: translate(-50%, calc(-50% - 12px));
   border-radius: var(--corner);
   box-shadow: 0 0 0 100vmax rgba(4, 8, 18, 0.5);
   pointer-events: none;
 }
-@supports (width: 1cqmin) { .reticle { width: min(66cqmin, 320px); } }
 .reticle i { position: absolute; width: 24%; height: 24%; border: 0 solid var(--text); }
 .reticle .tl { top: 0; left: 0; border-top-width: 5px; border-left-width: 5px; border-top-left-radius: var(--corner); }
 .reticle .tr { top: 0; right: 0; border-top-width: 5px; border-right-width: 5px; border-top-right-radius: var(--corner); }
@@ -170,14 +169,70 @@
 }
 .undo .icon { width: 22px; height: 22px; }
 .undo:disabled { color: var(--dim); border-color: var(--line); cursor: default; }
-.manual { display: flex; flex-direction: column; gap: 8px; border-top: 2px dashed #1b2a4a; padding-top: 10px; }
-.manual label { font-size: 11px; color: var(--dim); text-transform: uppercase; }
-.row { display: flex; gap: 8px; }
+
+/* Manual path: type the backup code or search the team. Amber, because it is logged as manual. */
+.manual { display: flex; flex-direction: column; gap: var(--s-2); padding-top: var(--s-1); }
+.row { display: flex; gap: var(--s-2); }
 .row input { flex: 1; min-width: 0; }
-.manual input { font: inherit; font-size: 18px; padding: 12px; background: #0d1630; color: var(--text); border: 2px solid var(--accent); border-radius: 0; text-transform: uppercase; }
-.matches { display: flex; flex-direction: column; gap: 6px; }
-.match { display: flex; justify-content: space-between; gap: 10px; text-align: left; font: inherit; font-size: 14px; padding: 12px; background: #0d1630; color: var(--text); border: 2px solid #26386a; }
-.match span:last-child { color: var(--amber); white-space: nowrap; }
+.manual input {
+  min-height: 56px;
+  padding: 0 var(--s-4);
+  font-size: max(1rem, 16px);
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+}
+.manual input::placeholder { color: var(--dim); }
+.manual input:focus { border-color: var(--amber); }
+.manual .code-input { font-family: var(--font-mono); font-size: 1.375rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; }
+.code-form .btn { background: var(--amber); color: #1f1300; }
+.hint { margin: 0; font-size: var(--fs-small); color: var(--muted); }
+.matches { display: flex; flex-direction: column; gap: var(--s-2); }
+.match {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  min-height: 56px;
+  padding: 0 var(--s-4);
+  text-align: left;
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+.match-name { overflow-wrap: anywhere; }
+.match-left { font-family: var(--font-mono); font-weight: 500; color: var(--muted); white-space: nowrap; }
+.match-left.none { color: var(--amber); }
+.match-note { margin: 0; color: var(--bad); font-size: var(--fs-small); }
+
+/* Camera blocked or missing: the message moves into the page and the manual boxes are always open. */
+.scan.no-camera { background: var(--bg); }
+.scan.no-camera .manual-toggle { display: none; }
+.scan.no-camera .viewport {
+  flex: none;
+  min-height: 0;
+  background: var(--bg);
+  padding: calc(max(var(--s-3), env(safe-area-inset-top)) + 52px) var(--s-4) calc(var(--r-lg) + var(--s-3));
+}
+.scan.no-camera .cam-note {
+  position: static;
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: var(--s-3);
+  padding: var(--s-4);
+  text-align: left;
+  color: var(--text);
+  background: var(--amber-soft);
+  border-radius: var(--r-md);
+  box-shadow: inset 0 0 0 1px rgba(255, 179, 71, 0.5);
+}
+.scan.no-camera .dock { flex: 1; }
+.cam-note p { margin: 0; }
+.cam-note .icon { flex: none; width: 28px; height: 28px; color: var(--amber); }
 
 .result {
   position: fixed; inset: 0; z-index: 50; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
