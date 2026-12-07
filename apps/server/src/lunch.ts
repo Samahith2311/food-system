@@ -241,3 +241,16 @@ function scannerGuard(cfg: Config): RequestHandler {
     next();
   };
 }
+
+const MAX_COUNT = 50;
+
+/** count defaults to 1; returns null when it is not a whole number from 1 to 50. */
+export function parseCount(value: unknown): number | null {
+  if (value === undefined || value === null || value === '') return 1;
+  const n = typeof value === 'number' ? value : Number(value);
+  return Number.isInteger(n) && n >= 1 && n <= MAX_COUNT ? n : null;
+}
+
+export function parseScanner(value: unknown): string {
+  return String(value ?? '').trim().slice(0, 40) || 'unnamed';
+}
