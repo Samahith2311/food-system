@@ -500,3 +500,27 @@ function mountAdminOverviewRoute(router: Router, ctx: LunchCtx): void {
     };
   });
 }
+
+function mountAdminPortionsRoute(router: Router, ctx: LunchCtx): void {
+  lunchRoute(router, 'put', '/api/admin/lunch/:teamKey', adminGuard(ctx.cfg.adminToken), (req, res) => {
+    const team = getTeamByKey(ctx.db, String(req.params.teamKey));
+    const portions = Number(req.body?.portions);
+    if (!team) {
+      res.status(404).json({ error: 'not_found' });
+      return;
+    }
+    if (!Number.isInteger(portions) || portions < 0 || portions > MAX_COUNT) {
+      res.status(400).json({ error: 'bad_portions' });
+      return;
+    }
+    ensurePasses(ctx.db, ctx.cfg.lunchPortions, ctx.now());
+    const r = ctx.db
+      .prepare('UPDATE lunch_pass SET portions = ?, updated_at = ? WHERE team_id = ? AND used <= ?')
+      .run(portions, ctx.now(), team.id, portions);
+    if (r.changes !== 1) {
+      res.status(409).json({ error: 'below_used' });
+      return;
+    }
+    return { ok: true, teamKey: team.key, portions };
+  });
+}
