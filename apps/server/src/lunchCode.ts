@@ -72,3 +72,11 @@ export function verifyCode(secret: string, code: string, nowMs: number): VerifyR
   if (parsed.window < current - 1) return { ok: false, reason: 'expired', teamId: parsed.teamId };
   return { ok: true, teamId: parsed.teamId, window: parsed.window };
 }
+
+/** 6 characters shown under the QR so a volunteer can type it. */
+export function shortCode(secret: string, teamId: number, window: number): string {
+  const digest = createHmac('sha256', secret).update(`s1.${teamId}.${window}`).digest();
+  let out = '';
+  for (let i = 0; i < 6; i++) out += SHORT_ALPHABET[digest[i] & 31];
+  return out;
+}
