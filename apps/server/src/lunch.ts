@@ -418,3 +418,15 @@ class UndoRollback extends Error {
     super(reason);
   }
 }
+
+function mountUndoRoute(router: Router, ctx: LunchCtx): void {
+  lunchRoute(router, 'post', '/api/lunch/undo', scannerGuard(ctx.cfg), (req, res) => {
+    noStore(res);
+    const scanId = Number(req.body?.scanId);
+    if (!Number.isInteger(scanId) || scanId < 1) {
+      res.status(400).json({ ok: false, reason: 'bad_request' });
+      return;
+    }
+    return undoScan(ctx, scanId, parseScanner(req.body?.scanner));
+  });
+}
