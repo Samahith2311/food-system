@@ -14,3 +14,21 @@ export function qrDataUrl(text: string): string {
   qr.make();
   return qr.createDataURL(8, 2);
 }
+
+type PassState = {
+  pass: PassPayload | null;
+  /** Server time at the moment of the last fetch, and performance.now() then. The phone clock is never used. */
+  serverAtFetch: number;
+  perfAtFetch: number;
+  online: boolean;
+  notFound: boolean;
+};
+
+function serverNow(st: PassState): number {
+  return st.serverAtFetch + (performance.now() - st.perfAtFetch);
+}
+
+/** A code counts as live only until validUntil (server time). After that the QR is hidden. */
+function isLive(st: PassState): boolean {
+  return !!st.pass && serverNow(st) < st.pass.validUntil;
+}
