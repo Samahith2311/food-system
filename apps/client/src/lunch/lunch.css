@@ -284,6 +284,24 @@ button, input { font: inherit; color: inherit; }
 .status { min-height: 1.45em; text-align: center; font-size: var(--fs-small); color: var(--dim); }
 .status.offline { color: var(--bad); }
 .status.ok { color: var(--ok); }
+/* Landscape phones: details on the left, the QR as big as the height allows on the right. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .card {
+    --qr-size: min(calc(100dvh - max(var(--s-3), env(safe-area-inset-top)) - max(var(--s-3), env(safe-area-inset-bottom)) - 2 * var(--card-pad) - 2px), 48cqw);
+    width: min(100%, 780px);
+    grid-template-columns: minmax(0, 1fr) var(--qr-size);
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto auto;
+    grid-template-areas: 'head qr' 'team qr' '. qr' 'portions qr' 'stub qr' 'status qr';
+    column-gap: var(--s-5);
+  }
+  .qr-slot { height: var(--qr-size); }
+  .perf { display: none; }
+  .team { text-align: left; }
+  .portions, .stub { justify-content: flex-start; }
+  .status { text-align: left; }
+  .pass[data-state='loading'] .team { justify-self: start; }
+}
+
 .center-note { min-height: 100dvh; display: flex; align-items: center; justify-content: center; text-align: center; padding: var(--s-5); color: var(--amber); }
 
 /* Forms and buttons shared by the three login screens */
