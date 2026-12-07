@@ -5,7 +5,7 @@ Lunch coupons live on the team leader's phone. A volunteer scans the leader's ph
 ## How it works
 
 - Every team has a private pass link, `PUBLIC_URL/lunch/<token>`. A leader can also log in at `/lunch` with the normal game login.
-- The pass page looks like a MOTHER ration card: team name, one pip per portion (filled as portions are used), a QR code, a countdown ring and a slow scanline sweep so a still screenshot looks dead.
+- The pass page is a white sign plate: a yellow Live strip with a ticking server clock, the team name, a QR code, a countdown bar that drains every 20 seconds, one plate per portion (struck through once used) and the backup code. The clock and the bar keep moving, so a still screenshot looks dead.
 - The QR changes every 20 seconds. It holds `v1.<teamId>.<window>.<mac>`, where `window = floor(serverTimeMs / 20000)` and `mac` is HMAC-SHA256 with `LUNCH_SECRET`, cut to 10 bytes and written in base32.
 - The server accepts the current and the previous window only (40 seconds at most). A screenshot or a forwarded link is useless a minute later.
 - Under the QR there is a 6-character code (no 0, O, 1 or I) the volunteer can type if the camera cannot read the QR.
@@ -56,7 +56,7 @@ Set up 2 or 3 scanner phones at the counter. Each volunteer opens `/lunch/scan` 
 
 **Normal flow**
 
-1. The leader opens the pass and holds the phone toward the volunteer. The QR must be moving (the ring counts down).
+1. The leader opens the pass and holds the phone toward the volunteer. The pass must be live: the yellow strip says Live, the clock ticks and the bar under the QR drains.
 2. The volunteer points the camera at the QR. The screen turns green with the team name and how many portions are left, or red with the reason. It stays for 1.5 seconds.
 3. For a group at the counter, set the stepper to the number of portions first. If it is more than what is left, the scan is refused and nothing is taken. The stepper goes back to 1 after every good scan.
 4. The same QR read again within 3 seconds is ignored, so holding the phone still never double-scans.
