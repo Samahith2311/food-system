@@ -15,3 +15,9 @@ test('code is still valid in the next (previous-for-verifier) window', () => {
   const r = verifyCode(SECRET, code, T0 + WINDOW_MS);
   expect(r.ok).toBe(true);
 });
+
+test('code is rejected as expired after two windows', () => {
+  const code = mintCode(SECRET, 7, T0);
+  const r = verifyCode(SECRET, code, T0 + 2 * WINDOW_MS);
+  expect(r).toMatchObject({ ok: false, reason: 'expired', teamId: 7 });
+});
