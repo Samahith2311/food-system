@@ -378,3 +378,43 @@ function mountManualRoute(router: Router, ctx: LunchCtx): void {
     res.status(400).json({ ok: false, reason: 'bad_request' });
   });
 }
+
+export type UndoResult =
+  | { ok: true; teamName: string; portions: number; used: number; left: number }
+  | { ok: false; reason: 'not_found' | 'already_undone' | 'not_undoable' };
+
+/**
+ * Reverse one successful scan, once. The claim (undone_by IS NULL -> undo id) is a single UPDATE,
+ * so two undo taps cannot both succeed; everything runs in one transaction.
+ */
+export function undoScan(ctx: LunchCtx, scanId: number, scanner: string): UndoResult {
+  const now = ctx.now();
+  const tx = ctx.db.transaction((): UndoResult => {
+    const scan = ctx.db.prepare('SELECT id, team_id, count, kind, ok, undone_by FROM lunch_scans WHERE id = ?').get(scanId) as
+      | { id: number; team_id: number | null; count: number; kind: string; ok: number; undone_by: number | null }
+      | undefined;
+    if (!scan) return { ok: false, reason: 'not_found' };
+    if (scan.kind === 'undo' || !scan.ok || scan.team_id === null) return { ok: false, reason: 'not_undoable' };
+    const undoId = logScan(ctx.db, { teamId: scan.team_id, at: now, kind: 'undo', count: scan.count, scanner, ok: true, reason: `undo of ${scanId}` });
+    const claimed = ctx.db.prepare('UPDATE lunch_scans SET undone_by = ? WHERE id = ? AND undone_by IS NULL').run(undoId, scanId);
+    if (claimed.changes !== 1) throw new UndoRollback('already_undone');
+    const back = ctx.db
+      .prepare('UPDATE lunch_pass SET used = used - ?, updated_at = ? WHERE team_id = ? AND used >= ? RETURNING used, portions')
+      .get(scan.count, now, scan.team_id, scan.count) as { used: number; portions: number } | undefined;
+    if (!back) throw new UndoRollback('not_undoable');
+    const name = getPassByTeam(ctx.db, scan.team_id)?.team_name ?? '';
+    return { ok: true, teamName: name, portions: back.portions, used: back.used, left: back.portions - back.used };
+  });
+  try {
+    return tx();
+  } catch (err) {
+    if (err instanceof UndoRollback) return { ok: false, reason: err.reason };
+    throw err;
+  }
+}
+
+class UndoRollback extends Error {
+  constructor(public reason: 'already_undone' | 'not_undoable') {
+    super(reason);
+  }
+}
