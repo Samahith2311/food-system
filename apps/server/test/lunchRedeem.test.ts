@@ -54,3 +54,17 @@ test('count larger than what is left is refused and changes nothing', async () =
   const ok = await post(srv, '/api/lunch/redeem', { code: codeFor(srv, 'Alpha'), count: 2, scanner: 'Asha' });
   expect(ok.body).toMatchObject({ ok: true, used: 4, left: 0 });
 });
+
+test('undo restores the portions exactly once', async () => {
+  const srv = await setup();
+  const id = teamId(srv.db, 'Alpha');
+  const first = await post(srv, '/api/lunch/redeem', { code: codeFor(srv, 'Alpha'), count: 2, scanner: 'Asha' });
+  expect(passRow(srv.db, id).used).toBe(2);
+  const undo = await post(srv, '/api/lunch/undo', { scanId: first.body.scanId, scanner: 'Asha' });
+  expect(undo.body).toMatchObject({ ok: true, used: 0, left: 4 });
+  const again = await post(srv, '/api/lunch/undo', { scanId: first.body.scanId, scanner: 'Asha' });
+  expect(again.body).toMatchObject({ ok: false, reason: 'already_undone' });
+  expect(passRow(srv.db, id).used).toBe(0);
+  const undoRows = srv.db.prepare("SELECT COUNT(*) AS n FROM lunch_scans WHERE kind = 'undo'").get() as { n: number };
+  expect(undoRows.n).toBe(1);
+});
