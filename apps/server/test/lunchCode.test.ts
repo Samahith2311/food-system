@@ -42,3 +42,8 @@ test('malformed strings are bad codes and never throw', () => {
   for (const s of bad) expect(verifyCode(SECRET, s, T0)).toMatchObject({ ok: false, reason: 'bad_code' });
   expect(verifyCode(SECRET, undefined as unknown as string, T0)).toMatchObject({ ok: false });
 });
+
+test('a code from the future window is not accepted', () => {
+  const code = mintCode(SECRET, 7, T0 + 3 * WINDOW_MS);
+  expect(verifyCode(SECRET, code, T0)).toMatchObject({ ok: false, reason: 'bad_code' });
+});
