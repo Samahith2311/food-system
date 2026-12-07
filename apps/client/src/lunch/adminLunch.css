@@ -171,3 +171,43 @@
 .feed-item.is-fail .feed-kind, .feed-item.is-fail .feed-result { color: var(--bad-ink); }
 .feed-item.is-undo .feed-team, .feed-item.is-undo .feed-result { color: var(--ink-3); }
 .feed-item.is-undo .feed-team { text-decoration: line-through; }
+
+/* New link dialog */
+.relink-dialog {
+  width: min(calc(100% - 2 * var(--s-4)), 440px);
+  padding: var(--s-6);
+  background: var(--plate);
+  color: var(--ink);
+  border: 0;
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-lift);
+}
+.relink-dialog::backdrop { background: var(--scrim); }
+.relink-dialog[open] { animation: rise var(--t-med) var(--ease); }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+.relink-dialog h3 { margin: 0 0 var(--s-2); font-family: var(--font-display); font-size: var(--fs-title); font-weight: 600; line-height: 1.15; overflow-wrap: anywhere; }
+.relink-dialog p { margin: 0 0 var(--s-6); color: var(--ink-2); font-size: var(--fs-small); }
+.dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s-2); }
+.btn.danger { background: var(--warn); color: var(--on-warn); }
+
+/* Toast: role="status" messages, bottom centre, tinted by tone; hidden while empty. */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(var(--s-6), env(safe-area-inset-bottom));
+  z-index: 20;
+  max-width: min(calc(100% - 2 * var(--s-4)), 560px);
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-md);
+  background: var(--ink);
+  color: var(--plate);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  box-shadow: var(--shadow-lift);
+  transform: translateX(-50%);
+  animation: toast-in var(--t-med) var(--ease);
+}
+.toast:empty { display: none; }
+.toast[data-tone='ok'] { box-shadow: inset 4px 0 0 var(--ok), var(--shadow-lift); }
+.toast[data-tone='error'] { background: var(--bad); color: var(--on-bad); }
+@keyframes toast-in { from { opacity: 0; transform: translate(-50%, 8px); } }
