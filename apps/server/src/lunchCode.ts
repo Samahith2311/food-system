@@ -80,3 +80,7 @@ export function shortCode(secret: string, teamId: number, window: number): strin
   for (let i = 0; i < 6; i++) out += SHORT_ALPHABET[digest[i] & 31];
   return out;
 }
+
+export function normalizeShortCode(input: string): string {
+  return String(input ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+}
