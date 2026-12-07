@@ -132,3 +132,20 @@ function render(view: View, st: PassState): void {
   view.status.classList.toggle('offline', !st.online);
   setText(view.status, st.online ? (live ? 'Code changes every 20 s' : '') : 'Offline, reconnecting');
 }
+
+type WakeLockSentinelLike = { release(): Promise<void>; addEventListener(type: 'release', cb: () => void): void };
+let sentinel: WakeLockSentinelLike | null = null;
+
+/** Keep the screen on while the pass is open. Ignored when the browser has no Wake Lock API. */
+async function keepAwake(): Promise<void> {
+  try {
+    const wl = (navigator as unknown as { wakeLock?: { request(type: 'screen'): Promise<WakeLockSentinelLike> } }).wakeLock;
+    if (!wl || sentinel) return;
+    sentinel = await wl.request('screen');
+    sentinel.addEventListener('release', () => {
+      sentinel = null;
+    });
+  } catch {
+    sentinel = null;
+  }
+}
