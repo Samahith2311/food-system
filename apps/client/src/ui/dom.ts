@@ -29,3 +29,21 @@ export function clear(node: Element): void {
 export function setText(node: Element, text: string): void {
   if (node.textContent !== text) node.textContent = text;
 }
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+export type SvgPart = [tag: string, attrs: Record<string, string | number>];
+
+/** Small inline SVG icon built with createElementNS (no innerHTML). Decorative unless a label is given. */
+export function svg(viewBox: string, parts: SvgPart[], cls = 'icon'): SVGSVGElement {
+  const node = document.createElementNS(SVG_NS, 'svg');
+  node.setAttribute('viewBox', viewBox);
+  node.setAttribute('class', cls);
+  node.setAttribute('aria-hidden', 'true');
+  node.setAttribute('focusable', 'false');
+  for (const [tag, attrs] of parts) {
+    const part = document.createElementNS(SVG_NS, tag);
+    for (const [key, value] of Object.entries(attrs)) part.setAttribute(key, String(value));
+    node.append(part);
+  }
+  return node;
+}
