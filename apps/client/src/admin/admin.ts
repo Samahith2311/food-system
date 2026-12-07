@@ -36,7 +36,7 @@ export function mountAdmin(root: HTMLElement): void {
   form.addEventListener('submit', async (ev) => {
     ev.preventDefault();
     error.textContent = '';
-    if (useToken) return open(root, token.value.trim());
+    if (useToken) return open(root, token.value.trim(), 'Signed in with the admin token');
     button.disabled = true;
     try {
       const res = await fetch('/api/admin/login', {
@@ -44,7 +44,7 @@ export function mountAdmin(root: HTMLElement): void {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: email.value, password: password.value }),
       });
-      if (res.ok) return open(root, ((await res.json()) as { token: string }).token);
+      if (res.ok) return open(root, ((await res.json()) as { token: string }).token, `Signed in as ${email.value.trim()}`);
       error.textContent = res.status === 429 ? 'Too many tries. Wait a minute.' : 'Wrong email or password';
     } catch {
       error.textContent = 'Cannot reach the server';

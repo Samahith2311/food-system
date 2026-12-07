@@ -193,7 +193,10 @@ function buildHeadline(): { node: HTMLElement; update(totals: Overview['totals']
 }
 
 /** Lunch dashboard for the admin page: headline totals, teams (4 portions each, fixed), live log, CSV buttons. */
-export function renderLunchAdmin(container: HTMLElement, token: string): void {
+export type DeskSession = { who: string; onSignOut: () => void };
+
+/** Lunch dashboard. Stops its timers and listeners on sign out or when it leaves the page. */
+export function renderLunchAdmin(container: HTMLElement, token: string, session: DeskSession): void {
   const msg = el('div', { class: 'toast', role: 'status', 'aria-live': 'polite' });
   // Errors stay until something replaces them; other messages clear themselves after 6 s.
   let toastTimer: number | undefined;
@@ -208,6 +211,11 @@ export function renderLunchAdmin(container: HTMLElement, token: string): void {
   const links = el('button', { class: 'btn-sm', type: 'button', onclick: () => downloadCsv(token, '/api/admin/lunch/links.csv', 'links.csv').catch(() => say('Download failed', 'error')) }, 'Download links.csv');
   const scans = el('button', { class: 'btn-sm', type: 'button', onclick: () => downloadCsv(token, '/api/admin/lunch/scans.csv', 'scans.csv').catch(() => say('Download failed', 'error')) }, 'Download scans.csv');
   const headline = buildHeadline();
+  const signOut = el('button', { class: 'btn-sm', type: 'button' }, 'Sign out');
+  signOut.addEventListener('click', () => {
+    stop();
+    session.onSignOut();
+  });
   const liveText = el('span', {}, 'Loading');
   const live = el('div', { class: 'desk-live', 'data-state': 'loading' }, el('span', { class: 'live-dot', 'aria-hidden': 'true' }), liveText);
 
@@ -235,6 +243,7 @@ export function renderLunchAdmin(container: HTMLElement, token: string): void {
       'header',
       { class: 'desk-head' },
       el('div', { class: 'desk-title' }, el('span', { class: 'micro' }, 'MOTHER · Admin'), el('h2', {}, 'Lunch desk')),
+      el('div', { class: 'desk-who' }, el('span', { class: 'who' }, session.who), signOut),
       el('div', { class: 'toolbar' }, live, refresh, links, scans),
     ),
     headline.node,

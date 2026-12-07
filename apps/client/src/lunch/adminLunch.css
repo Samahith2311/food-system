@@ -239,3 +239,7 @@
 .feed-item.is-new::before { opacity: 1; }
 .feed-item.is-new { animation: log-in var(--t-slow) var(--ease); }
 @keyframes log-in { from { opacity: 0; transform: translateY(-4px); } }
+
+/* Who is signed in, next to Sign out */
+.desk-who { display: flex; align-items: center; gap: var(--s-3); margin-left: auto; }
+.who { font-size: var(--fs-small); color: var(--ink-2); overflow-wrap: anywhere; }
