@@ -122,11 +122,32 @@ button, input { font: inherit; color: inherit; }
 .stub { grid-area: stub; }
 .status { grid-area: status; }
 
-.pips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 100%; }
-.pip { width: clamp(22px, 7vw, 34px); height: clamp(22px, 7vw, 34px); border: 3px solid var(--amber); background: transparent; }
-.pip.used { background: var(--amber); box-shadow: inset 0 0 0 3px var(--bg); }
-.pip-text { color: var(--amber); font-size: clamp(14px, 4.6vw, 20px); }
-.left-label { font-size: clamp(11px, 3.4vw, 15px); color: var(--text); text-transform: uppercase; }
+/* Portions: four meal tabs. A used one is punched out of the card (shape and text, never colour alone). */
+.portions { display: flex; align-items: center; justify-content: center; gap: var(--s-3); flex-wrap: wrap; }
+.pips { display: flex; gap: var(--s-2); }
+.pip {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--text);
+  box-shadow: inset 0 -3px 0 rgba(10, 16, 32, 0.16);
+}
+.pip.used { background: var(--bg); box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.75), 0 0 0 1px var(--line-strong); }
+.pip.punch::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--text);
+  animation: punch var(--t-slow) var(--ease) forwards;
+}
+@keyframes punch { to { transform: translateY(12px) scale(0.5); opacity: 0; } }
+.pip-text { font-family: var(--font-mono); color: var(--amber); }
+.left-label { font-size: var(--fs-body); font-weight: 650; font-variant-numeric: tabular-nums; color: var(--text); }
+.left-label.none { color: var(--amber); }
+.left-label.bump { animation: bump var(--t-slow) var(--ease); }
+@keyframes bump { from { transform: scale(1.18); } }
 
 /* The QR tile: plain white, dark modules, nothing drawn over it. Sized to the largest square the slot allows. */
 .qr-slot { container-type: size; }

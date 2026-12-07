@@ -95,16 +95,28 @@ function buildCardView(root: HTMLElement): View {
   return { root: pass, team, pips, left, frame, img, cover, ring, bar, secs, short, status };
 }
 
+/** Used portions are punched holes. A portion used while the page is open gets the punch animation. */
 function renderPips(view: View, portions: number, used: number): void {
   const key = `${portions}/${used}`;
   if (view.pips.dataset.key === key) return;
+  const before = view.pips.dataset.used;
+  const prevUsed = before === undefined ? used : Number(before);
   view.pips.dataset.key = key;
+  view.pips.dataset.used = String(used);
   clear(view.pips);
   if (portions > 12) {
     view.pips.append(el('div', { class: 'pip-text' }, `${used} / ${portions} used`));
     return;
   }
-  for (let i = 0; i < portions; i++) view.pips.append(el('div', { class: i < used ? 'pip used' : 'pip' }));
+  for (let i = 0; i < portions; i++) {
+    const cls = i < used ? (i >= prevUsed ? 'pip used punch' : 'pip used') : 'pip';
+    view.pips.append(el('div', { class: cls }));
+  }
+  if (used > prevUsed) {
+    view.left.classList.remove('bump');
+    void view.left.offsetWidth;
+    view.left.classList.add('bump');
+  }
 }
 
 function renderRing(view: View, msLeft: number, live: boolean): void {
@@ -125,7 +137,9 @@ function render(view: View, st: PassState): void {
   if (st.pass) {
     setText(view.team, st.pass.teamName);
     renderPips(view, st.pass.portions, st.pass.used);
-    setText(view.left, `${Math.max(0, st.pass.portions - st.pass.used)} left`);
+    const left = Math.max(0, st.pass.portions - st.pass.used);
+    setText(view.left, `${left} of ${st.pass.portions} left`);
+    view.left.classList.toggle('none', left === 0);
     setText(view.short, live ? st.pass.shortCode : '------');
     if (view.img.dataset.code !== st.pass.code) {
       view.img.dataset.code = st.pass.code;
