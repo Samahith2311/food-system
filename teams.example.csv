@@ -1,0 +1,6 @@
+name,leader_email,password
+Team Alpha,alpha@example.org,alpha-pass-1
+Team Bravo,bravo@example.org,bravo-pass-2
+"Team Charlie, Delta",charlie@example.org,charlie-pass-3
+Team Echo,echo@example.org,echo-pass-4
+Team Foxtrot,foxtrot@example.org,foxtrot-pass-5
