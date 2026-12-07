@@ -248,6 +248,27 @@
 .match-left.none { color: var(--bad-ink); }
 .match-note { margin: 0; color: var(--bad-ink); font-size: var(--fs-small); }
 
+/* Camera blocked or missing: the preview collapses to a header band and the sheet stays open with a plain sentence. */
+.scan.no-camera .viewport { flex: none; min-height: 0; height: calc(max(var(--s-3), env(safe-area-inset-top)) + 36px + var(--s-3) + var(--r-xl)); }
+.scan.no-camera .dock { flex: 1 1 auto; max-height: none; }
+.cam-problem {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-3);
+  padding: var(--s-4);
+  background: var(--warn-tint);
+  color: var(--ink);
+  border-radius: var(--r-md);
+  box-shadow: inset 0 0 0 2px var(--warn);
+}
+.cam-problem p { margin: 0; }
+.cam-problem .icon { flex: none; width: 28px; height: 28px; color: var(--warn-ink); }
+
+/* Tablets and laptops: keep the dock in one centred column */
+@media (min-width: 700px) {
+  .dock > * { width: 100%; max-width: 560px; margin-inline: auto; }
+}
+
 /* Result: full screen for 1.5 s. Dark text on a bright field for sunlight; colour, icon and words together. */
 .result {
   position: fixed;
