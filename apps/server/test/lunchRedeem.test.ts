@@ -68,3 +68,12 @@ test('undo restores the portions exactly once', async () => {
   const undoRows = srv.db.prepare("SELECT COUNT(*) AS n FROM lunch_scans WHERE kind = 'undo'").get() as { n: number };
   expect(undoRows.n).toBe(1);
 });
+
+test('an expired code is refused with the expired reason', async () => {
+  const srv = await setup();
+  const code = codeFor(srv, 'Alpha');
+  srv.clock.now += 41_000;
+  const r = await post(srv, '/api/lunch/redeem', { code, scanner: 'Asha' });
+  expect(r.body).toMatchObject({ ok: false, reason: 'expired' });
+  expect(passRow(srv.db, teamId(srv.db, 'Alpha')).used).toBe(0);
+});
