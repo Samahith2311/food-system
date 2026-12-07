@@ -69,6 +69,11 @@ export function ensurePasses(db: Db, defaultPortions: number, nowMs: number): vo
   ).run(defaultPortions, nowMs);
 }
 
+/** Portions are fixed for every team. If an older build let an admin change one, put it back (never below what it already ate). */
+export function lockPortions(db: Db, portions: number): void {
+  db.prepare('UPDATE lunch_pass SET portions = ? WHERE portions != ? AND used <= ?').run(portions, portions, portions);
+}
+
 export type PassRow = {
   team_id: number;
   link_token: string;
@@ -576,6 +581,7 @@ function mountAdminCsvRoutes(router: Router, ctx: LunchCtx): void {
 export function mountLunch(app: Express, ctx: LunchCtx): void {
   try {
     initLunch(ctx.db);
+    lockPortions(ctx.db, ctx.cfg.lunchPortions);
     const router = express.Router();
     const problem = lunchConfigProblem(ctx.cfg);
     if (problem) {
