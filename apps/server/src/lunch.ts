@@ -549,3 +549,15 @@ export function csvCell(value: unknown): string {
 export function csvRow(cells: unknown[]): string {
   return cells.map(csvCell).join(',');
 }
+
+export function linksCsv(db: Db, publicUrl: string): string {
+  const rows = db
+    .prepare(
+      `SELECT t.name, t.leader_email AS email, p.link_token AS token
+       FROM teams t JOIN lunch_pass p ON p.team_id = t.id ORDER BY t.name COLLATE NOCASE`,
+    )
+    .all() as Array<{ name: string; email: string; token: string }>;
+  const lines = [csvRow(['team_name', 'leader_email', 'link'])];
+  for (const r of rows) lines.push(csvRow([r.name, r.email, `${publicUrl}/lunch/${r.token}`]));
+  return lines.join('\n') + '\n';
+}
