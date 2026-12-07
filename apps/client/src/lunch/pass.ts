@@ -7,12 +7,15 @@ export const CODE_WINDOW_MS = 20_000;
 const RING_R = 24;
 const RING_C = 2 * Math.PI * RING_R;
 
-/** QR for the signed code. Error correction M, drawn as a data URL image (no innerHTML). */
+const QR_CELL_PX = 8;
+const QR_QUIET_MODULES = 4;
+
+/** QR for the signed code. Error correction M, black on white, with a 4-module quiet zone drawn into the image. */
 export function qrDataUrl(text: string): string {
   const qr = qrcode(0, 'M');
   qr.addData(text);
   qr.make();
-  return qr.createDataURL(8, 2);
+  return qr.createDataURL(QR_CELL_PX, QR_CELL_PX * QR_QUIET_MODULES);
 }
 
 type PassState = {
