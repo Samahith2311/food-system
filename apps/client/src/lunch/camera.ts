@@ -22,3 +22,19 @@ export function cameraProblemText(kind: CameraProblemKind): string {
       return 'The camera did not start. Reload the page or use the manual boxes below.';
   }
 }
+
+type DetectorLike = { detect(source: CanvasImageSource): Promise<Array<{ rawValue: string }>> };
+type DetectorCtor = { new (opts: { formats: string[] }): DetectorLike; getSupportedFormats?: () => Promise<string[]> };
+
+/** Native BarcodeDetector when the browser has it, otherwise null (jsQR is used instead). */
+async function makeDetector(): Promise<DetectorLike | null> {
+  const Ctor = (window as unknown as { BarcodeDetector?: DetectorCtor }).BarcodeDetector;
+  if (!Ctor) return null;
+  try {
+    const formats = (await Ctor.getSupportedFormats?.()) ?? ['qr_code'];
+    if (!formats.includes('qr_code')) return null;
+    return new Ctor({ formats: ['qr_code'] });
+  } catch {
+    return null;
+  }
+}
