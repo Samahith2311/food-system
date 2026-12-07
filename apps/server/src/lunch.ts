@@ -351,3 +351,10 @@ function redeemByTeamQuery(ctx: LunchCtx, query: string, count: number, scanner:
   }
   return takePortions(ctx, pick.id, count, scanner, 'manual', 'team_search');
 }
+
+function redeemByShortCode(ctx: LunchCtx, input: string, count: number, scanner: string): RedeemResult {
+  const ids = listTeams(ctx.db).map((t) => t.id);
+  const verdict = verifyShortCode(ctx.cfg.lunchSecret, input, ctx.now(), ids);
+  if (!verdict.ok) return failFor(ctx, verdict.reason, verdict.teamId, scanner, 'scan', count);
+  return takePortions(ctx, verdict.teamId, count, scanner, 'scan', 'short_code');
+}
