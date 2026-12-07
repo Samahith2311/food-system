@@ -151,11 +151,42 @@ button, input { font: inherit; color: inherit; }
 .status { min-height: 1.3em; text-align: center; font-size: clamp(10px, 3.2vw, 13px); color: var(--dim); text-transform: uppercase; }
 .status.offline { color: var(--bad); }
 .status.ok { color: var(--ok); }
-.center-note { height: 100dvh; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; font-size: 18px; color: var(--amber); line-height: 1.5; }
-.form { max-width: 380px; margin: 0 auto; padding: 28px 18px; display: flex; flex-direction: column; gap: 14px; }
-.form h1 { font-size: 20px; color: var(--accent); margin: 0 0 6px; text-transform: uppercase; }
-.form input, .btn { font: inherit; font-size: 16px; padding: 14px; background: #0d1630; color: var(--text); border: 2px solid var(--accent); border-radius: 0; }
-.btn { background: var(--accent); color: var(--bg); text-transform: uppercase; cursor: pointer; }
-.btn.secondary { background: transparent; color: var(--accent); }
-.btn:disabled { opacity: 0.5; }
-.error { color: var(--bad); font-size: 13px; min-height: 1.3em; }
+.center-note { min-height: 100dvh; display: flex; align-items: center; justify-content: center; text-align: center; padding: var(--s-5); color: var(--amber); }
+
+/* Forms and buttons shared by the three login screens */
+.form { width: min(100%, 420px); margin: 0 auto; padding: var(--s-6) var(--s-4); display: flex; flex-direction: column; gap: var(--s-4); }
+.form h1 { font-size: var(--fs-title); line-height: 1.15; font-weight: 700; letter-spacing: -0.01em; margin: 0; }
+.field { display: flex; flex-direction: column; gap: var(--s-2); }
+.field-label { font-family: var(--font-mono); font-size: var(--fs-micro); font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.form input, .input {
+  width: 100%;
+  min-height: 54px;
+  padding: 0 var(--s-4);
+  font-size: max(1rem, 16px);
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+}
+.form input::placeholder, .input::placeholder { color: var(--dim); }
+.form input:focus, .input:focus { border-color: var(--accent); }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2);
+  min-height: 56px;
+  padding: 0 var(--s-5);
+  font-size: 1.0625rem;
+  font-weight: 650;
+  background: var(--accent);
+  color: var(--on-accent);
+  border: 0;
+  border-radius: var(--r-md);
+  cursor: pointer;
+  transition: transform var(--t-fast) var(--ease);
+}
+.btn:active { transform: scale(0.98); }
+.btn:disabled { opacity: 0.5; cursor: default; transform: none; }
+.btn.secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--line-strong); }
+.btn.light { background: var(--text); color: var(--bg); }
+.error { color: var(--bad); font-size: var(--fs-small); min-height: 1.45em; margin: 0; }
+.link { display: inline-flex; align-items: center; min-height: 48px; color: var(--muted); font-size: var(--fs-small); text-decoration: underline; text-underline-offset: 3px; }
+.link:hover { color: var(--text); }
