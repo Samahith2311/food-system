@@ -1,4 +1,10 @@
-import 'dotenv/config';
+import { config as loadDotenv } from 'dotenv';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+/** Repo root (apps/server/src is three levels below it). .env and data/ live here, wherever npm was started. */
+export const ROOT_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
+loadDotenv({ path: resolve(ROOT_DIR, '.env') });
 
 export type Config = {
   port: number;
