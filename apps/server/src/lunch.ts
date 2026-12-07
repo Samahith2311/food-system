@@ -59,3 +59,12 @@ export function initLunch(db: Db): void {
   initLunchSchema(db);
   initLunchScansSchema(db);
 }
+
+/** Lazily create a pass row for every team that has none (also teams imported later). One statement. */
+export function ensurePasses(db: Db, defaultPortions: number, nowMs: number): void {
+  db.prepare(
+    `INSERT INTO lunch_pass (team_id, link_token, portions, used, updated_at)
+     SELECT id, lower(hex(randomblob(16))), ?, 0, ?
+     FROM teams WHERE id NOT IN (SELECT team_id FROM lunch_pass)`,
+  ).run(defaultPortions, nowMs);
+}
