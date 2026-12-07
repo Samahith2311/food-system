@@ -243,8 +243,8 @@ export function renderLunchAdmin(container: HTMLElement, token: string, session:
       'header',
       { class: 'desk-head' },
       el('div', { class: 'desk-title' }, el('span', { class: 'micro' }, 'MOTHER · Admin'), el('h2', {}, 'Lunch desk')),
-      el('div', { class: 'desk-who' }, el('span', { class: 'who' }, session.who), signOut),
       el('div', { class: 'toolbar' }, live, refresh, links, scans),
+      el('div', { class: 'desk-who' }, el('span', { class: 'who' }, session.who), signOut),
     ),
     headline.node,
     el(
