@@ -254,3 +254,23 @@ export function parseCount(value: unknown): number | null {
 export function parseScanner(value: unknown): string {
   return String(value ?? '').trim().slice(0, 40) || 'unnamed';
 }
+
+export type RedeemOk = {
+  ok: true;
+  scanId: number;
+  teamName: string;
+  portions: number;
+  used: number;
+  left: number;
+};
+
+export type RedeemFail = {
+  ok: false;
+  reason: 'expired' | 'bad_code' | 'no_portions_left' | 'no_team' | 'ambiguous';
+  lastScanAt: number | null;
+  teamName?: string;
+  left?: number;
+  matches?: string[];
+};
+
+export type RedeemResult = RedeemOk | RedeemFail;
