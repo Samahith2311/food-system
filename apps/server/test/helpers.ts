@@ -38,3 +38,18 @@ export async function startTestServer(over: Partial<Config> = {}, teams = ['Alph
   const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   return { base, db, cfg, clock, close: () => new Promise((r) => server.close(() => r())) };
 }
+
+export function teamId(db: Db, name: string): number {
+  return (db.prepare('SELECT id FROM teams WHERE name = ?').get(name) as { id: number }).id;
+}
+
+export function passRow(db: Db, id: number): { used: number; portions: number; link_token: string } {
+  return db.prepare('SELECT used, portions, link_token FROM lunch_pass WHERE team_id = ?').get(id) as never;
+}
+
+export async function post(s: TestServer, path: string, body: unknown, pin: string | null = PIN) {
+  const headers: Record<string, string> = { 'content-type': 'application/json' };
+  if (pin !== null) headers['x-scanner-token'] = pin;
+  const res = await fetch(s.base + path, { method: 'POST', headers, body: JSON.stringify(body) });
+  return { status: res.status, body: (await res.json()) as Record<string, any> };
+}
