@@ -218,6 +218,33 @@ button, input { font: inherit; color: inherit; }
 .qr-frame img { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
 .qr-frame.dead img { visibility: hidden; }
 
+/* Cover: shown in place of the code (the image is hidden first, so the cover never sits over a live QR). */
+.qr-cover {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  padding: var(--s-6);
+  text-align: center;
+}
+.qr-frame.dead .qr-cover { display: flex; }
+.cover-title { font-family: var(--font-display); font-size: var(--fs-title); font-weight: 600; line-height: 1.1; }
+.cover-sub { max-width: 26ch; font-size: var(--fs-small); line-height: 1.35; color: var(--ink-2); }
+.cover-sub:empty { display: none; }
+.cover-icon { display: none; width: 48px; height: 48px; }
+/* Refreshing: the tile stays white for the split second between codes, with a quiet label. */
+.pass[data-state='refreshing'] .qr-cover { color: var(--ink-3); }
+.pass[data-state='refreshing'] .cover-title { font-family: var(--font-text); font-size: var(--fs-small); font-weight: 500; }
+/* Offline and pass not found: the tile becomes a tinted panel with an icon, so it can never pass for a code. */
+.pass[data-state='offline'] .qr-frame { background: var(--warn-tint); box-shadow: inset 0 0 0 var(--sign-border) var(--warn); }
+.pass[data-state='void'] .qr-frame { background: var(--bad-tint); box-shadow: inset 0 0 0 var(--sign-border) var(--bad); }
+.pass[data-state='offline'] .qr-cover { color: var(--warn-ink); }
+.pass[data-state='void'] .qr-cover { color: var(--bad-ink); }
+.pass[data-state='offline'] .offline-icon, .pass[data-state='void'] .void-icon { display: block; }
+
 .center-note { min-height: 100dvh; display: flex; align-items: center; justify-content: center; text-align: center; padding: var(--s-5); color: var(--amber); }
 
 /* Forms and buttons shared by the three login screens */
