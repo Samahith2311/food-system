@@ -164,7 +164,7 @@ button, input { font: inherit; color: inherit; }
 .live-dot { width: 12px; height: 12px; border-radius: 50%; background: currentColor; animation: blink var(--t-blink) steps(2, jump-none) infinite; }
 @keyframes blink { 50% { opacity: 0.2; } }
 .pass:not([data-state='live']) .live-dot { animation: none; opacity: 0.45; }
-.clock { font-size: var(--fs-small); font-weight: 600; }
+.clock { font-size: var(--fs-small); font-weight: 600; white-space: nowrap; }
 .strip-label { margin-left: auto; font-size: var(--fs-micro); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pass[data-state='loading'] .strip, .pass[data-state='refreshing'] .strip { background: var(--plate-3); color: var(--ink); }
 .pass[data-state='offline'] .strip { background: var(--warn); color: var(--on-warn); }
