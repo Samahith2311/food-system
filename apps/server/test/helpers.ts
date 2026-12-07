@@ -5,7 +5,7 @@ import { openDb, type Db } from '../src/base';
 import type { Config } from '../src/config';
 import { importTeams } from '../src/teams';
 
-export const SECRET = 'test-secret-0123456789abcdef-xyz';
+export const SECRET = 'k7Qm2xVd9LpR4tYh8WnB3cZf';
 export const PIN = 'PINTEST8';
 export const ADMIN = 'admin-token-0123456789abcdef';
 
