@@ -36,3 +36,13 @@ export function fetchPass(source: PassSource): Promise<PassPayload> {
   if (source.kind === 'token') return getJson(`/api/lunch/pass/${encodeURIComponent(source.token)}`);
   return getJson('/api/lunch/me', { Authorization: `Bearer ${source.session}` });
 }
+
+export async function login(teamName: string, password: string): Promise<string> {
+  const res = await fetch('/api/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ teamName, password }),
+  });
+  if (!res.ok) throw new ApiError(res.status);
+  return ((await res.json()) as { token: string }).token;
+}
