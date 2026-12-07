@@ -7,4 +7,4 @@ Live Pass lunch coupons for the event: a QR pass on the team leader's phone that
 - `docs/LUNCH.md`: how it works, `.env` keys, handing out links, the counter runbook. `docs/OPERATIONS.md`: start, HTTPS, backups.
 - `PROMPT_LUNCH_PASS.md`: the task description this was built from.
 
-Quick start: see `docs/OPERATIONS.md`.
+Quick start: see `docs/OPERATIONS.md` (copy `teams.example.csv` to `teams.csv`, then `npm install` and `npm run init-event -w apps/server -- teams.csv`).
