@@ -203,3 +203,28 @@ function mountPassRoutes(router: Router, ctx: LunchCtx, limiter: RateLimiter): v
     return buildPassPayload(ctx.cfg, pass, now);
   });
 }
+
+function mountMeRoute(router: Router, ctx: LunchCtx, limiter: RateLimiter): void {
+  lunchRoute(router, 'get', '/api/lunch/me', (req, res) => {
+    noStore(res);
+    const teamId = ctx.sessions.teamIdOf(req);
+    if (teamId === null) {
+      res.status(401).json({ error: 'not_logged_in' });
+      return;
+    }
+    const now = ctx.now();
+    const wait = limiter.hit(`me:${teamId}`, now);
+    if (wait) {
+      res.set('Retry-After', String(wait));
+      res.status(429).json({ error: 'rate_limited', retryAfter: wait });
+      return;
+    }
+    ensurePasses(ctx.db, ctx.cfg.lunchPortions, now);
+    const pass = getPassByTeam(ctx.db, teamId);
+    if (!pass) {
+      res.status(404).json({ error: 'not_found' });
+      return;
+    }
+    return buildPassPayload(ctx.cfg, pass, now);
+  });
+}
