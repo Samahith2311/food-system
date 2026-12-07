@@ -37,6 +37,7 @@ function isLive(st: PassState): boolean {
 }
 
 type View = {
+  root: HTMLElement;
   team: HTMLElement;
   pips: HTMLElement;
   left: HTMLElement;
@@ -50,6 +51,7 @@ type View = {
   status: HTMLElement;
 };
 
+/** The pass is a ticket: head, team, QR tile, portions, a perforation, then the stub with ring and backup code. */
 function buildCardView(root: HTMLElement): View {
   const svgNs = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(svgNs, 'svg');
@@ -65,30 +67,32 @@ function buildCardView(root: HTMLElement): View {
   bar.setAttribute('stroke-dasharray', String(RING_C));
   svg.append(track, bar);
 
-  const secs = el('span', { class: 'secs' }, '--');
-  const ring = el('div', { class: 'ring' }, svg, secs);
-  const short = el('div', { class: 'value' }, '------');
+  const secs = el('span', { class: 'secs mono' }, '--');
+  const ring = el('div', { class: 'ring', 'aria-hidden': 'true' }, svg, secs);
+  const short = el('div', { class: 'code-value mono' }, '------');
   const img = el('img', { alt: 'Lunch pass QR code', draggable: 'false' });
   const cover = el('div', { class: 'qr-cover' }, 'Connecting');
   const frame = el('div', { class: 'qr-frame dead' }, img, cover);
-  const team = el('div', { class: 'team' }, '');
-  const pips = el('div', { class: 'pips' });
+  const team = el('h1', { class: 'team' }, '');
+  const pips = el('div', { class: 'pips', 'aria-hidden': 'true' });
   const left = el('div', { class: 'left-label' }, '');
-  const status = el('div', { class: 'status' }, '');
+  const status = el('div', { class: 'status', 'aria-live': 'polite' }, '');
   const card = el(
-    'div',
+    'article',
     { class: 'card' },
-    el('div', { class: 'card-head' }, el('span', {}, 'MOTHER'), el('span', {}, 'Ration card')),
+    el('div', { class: 'sweep', 'aria-hidden': 'true' }),
+    el('header', { class: 'card-head' }, el('span', { class: 'micro' }, 'MOTHER · Lunch pass')),
     team,
-    pips,
-    left,
-    frame,
-    el('div', { class: 'meta' }, ring, el('div', { class: 'short' }, el('div', { class: 'label' }, 'Type if scan fails'), short)),
+    el('div', { class: 'qr-slot' }, frame),
+    el('div', { class: 'portions' }, pips, left),
+    el('div', { class: 'perf', 'aria-hidden': 'true' }),
+    el('div', { class: 'stub' }, ring, el('div', { class: 'code' }, el('div', { class: 'micro' }, 'Backup code'), short)),
     status,
   );
+  const pass = el('main', { class: 'pass' }, card);
   clear(root);
-  root.append(el('div', { class: 'pass' }, card, el('div', { class: 'scanline' })));
-  return { team, pips, left, frame, img, cover, ring, bar, secs, short, status };
+  root.append(pass);
+  return { root: pass, team, pips, left, frame, img, cover, ring, bar, secs, short, status };
 }
 
 function renderPips(view: View, portions: number, used: number): void {
