@@ -46,3 +46,32 @@ export async function login(teamName: string, password: string): Promise<string>
   if (!res.ok) throw new ApiError(res.status);
   return ((await res.json()) as { token: string }).token;
 }
+
+export type ScanReply = {
+  ok: boolean;
+  reason?: string;
+  scanId?: number;
+  teamName?: string;
+  portions?: number;
+  used?: number;
+  left?: number;
+  lastScanAt?: number | null;
+  matches?: string[];
+};
+
+async function scannerCall<T>(pin: string, method: 'GET' | 'POST', url: string, body?: unknown): Promise<{ status: number; data: T }> {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 8000);
+  try {
+    const res = await fetch(url, {
+      method,
+      headers: { 'x-scanner-token': pin, ...(body ? { 'Content-Type': 'application/json' } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+      cache: 'no-store',
+      signal: ctl.signal,
+    });
+    return { status: res.status, data: (await res.json()) as T };
+  } finally {
+    clearTimeout(timer);
+  }
+}
