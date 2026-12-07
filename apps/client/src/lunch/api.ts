@@ -75,3 +75,15 @@ async function scannerCall<T>(pin: string, method: 'GET' | 'POST', url: string, 
     clearTimeout(timer);
   }
 }
+
+export const redeem = (pin: string, code: string, count: number, scanner: string) =>
+  scannerCall<ScanReply>(pin, 'POST', '/api/lunch/redeem', { code, count, scanner });
+
+export const redeemManual = (pin: string, body: { shortCode?: string; teamQuery?: string }, count: number, scanner: string) =>
+  scannerCall<ScanReply>(pin, 'POST', '/api/lunch/redeem-manual', { ...body, count, scanner });
+
+export const undoScan = (pin: string, scanId: number, scanner: string) =>
+  scannerCall<ScanReply>(pin, 'POST', '/api/lunch/undo', { scanId, scanner });
+
+export const searchTeams = (pin: string, q: string) =>
+  scannerCall<{ ok: boolean; teams: Array<{ name: string; left: number }> }>(pin, 'GET', `/api/lunch/search?q=${encodeURIComponent(q)}`);
