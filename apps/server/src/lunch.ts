@@ -68,3 +68,26 @@ export function ensurePasses(db: Db, defaultPortions: number, nowMs: number): vo
      FROM teams WHERE id NOT IN (SELECT team_id FROM lunch_pass)`,
   ).run(defaultPortions, nowMs);
 }
+
+export type PassRow = {
+  team_id: number;
+  link_token: string;
+  portions: number;
+  used: number;
+  updated_at: number;
+  team_name: string;
+};
+
+export function getPassByToken(db: Db, token: string): PassRow | undefined {
+  return db
+    .prepare(
+      `SELECT p.*, t.name AS team_name FROM lunch_pass p JOIN teams t ON t.id = p.team_id WHERE p.link_token = ?`,
+    )
+    .get(token) as PassRow | undefined;
+}
+
+export function getPassByTeam(db: Db, teamId: number): PassRow | undefined {
+  return db
+    .prepare(`SELECT p.*, t.name AS team_name FROM lunch_pass p JOIN teams t ON t.id = p.team_id WHERE p.team_id = ?`)
+    .get(teamId) as PassRow | undefined;
+}
