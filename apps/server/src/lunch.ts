@@ -336,7 +336,7 @@ export function findTeamsByQuery(db: Db, query: string): Array<{ id: number; nam
   if (!q) return [];
   const like = `%${q.replace(/[\\%_]/g, (m) => `\\${m}`)}%`;
   return db
-    .prepare(`SELECT id, name FROM teams WHERE name LIKE ? ESCAPE '\\' COLLATE NOCASE ORDER BY name COLLATE NOCASE LIMIT 10`)
+    .prepare(`SELECT id, name FROM teams WHERE name LIKE ? ESCAPE '\\' ORDER BY name COLLATE NOCASE LIMIT 10`)
     .all(like) as Array<{ id: number; name: string }>;
 }
 
