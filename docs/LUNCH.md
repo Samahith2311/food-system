@@ -37,7 +37,7 @@ If `LUNCH_SECRET` or `LUNCH_SCANNER_TOKEN` is missing, too short or still an exa
 ## Before the event
 
 1. Copy `teams.example.csv` to `teams.csv`, fill in your teams (header `name,leader_email,password`), run `npm run init-event -w apps/server -- teams.csv` from the repo root, and set `PUBLIC_URL` in the new `.env` to your HTTPS link.
-2. Start the server and open `/admin`. Paste the admin token and look at the Lunch section. Check the portions of every team.
+2. Start the server and open `/admin`. Paste the admin token and look at the Lunch section. Every team should show `0 / 4`.
 3. Press **links.csv** and hand the links out (next section).
 4. Test with two phones: open one pass link on phone A, open `/lunch/scan` on phone B, scan, then press Undo.
 5. Print the backup list (last section).
@@ -66,7 +66,7 @@ Set up 2 or 3 scanner phones at the counter. Each volunteer opens `/lunch/scan` 
 | Screen | Meaning | What to do |
 | --- | --- | --- |
 | Code expired | A screenshot or an old page | Ask the leader to show the live pass (the ring is moving) |
-| Used up | No portions left, with the time of the last scan | Check the time with the leader; use Undo or the admin if it was a mistake |
+| Used up | No portions left, with the time of the last scan | Check the time with the leader; use Undo if the last scan was a mistake (see Undo below) |
 | Only N left | Count was higher than what is left | Lower the stepper |
 | Bad code | Not a pass from this event | Use the manual path |
 | Network error | The phone lost the server | Try again; if it stays, use the manual path on another phone |
@@ -80,14 +80,14 @@ Set up 2 or 3 scanner phones at the counter. Each volunteer opens `/lunch/scan` 
 **Undo**
 
 - The **Undo** button reverses the last successful scan made on that phone, once. After an undo it stays grey until the next scan.
-- To fix an older mistake, give the team one extra portion in the admin page (portions editor).
+- Portions are fixed at 4, so a team cannot be topped up. To reverse an older scan, send `POST /api/lunch/undo` with the scan `id` from `scans.csv` (or the recent scans list) as `scanId`, and the PIN in the `x-scanner-token` header. It gives those portions back, once.
 
 ## Printed backup list
 
 Print this before the event. If the server or the Wi-Fi goes down, the counter keeps serving from paper.
 
 1. Open `links.csv` in a spreadsheet and keep only the `team_name` column (delete the link column before printing, because links are secrets).
-2. Add one column per portion with an empty box (4 columns by default), then print on A4.
+2. Add 4 columns with an empty box in each (one per portion), then print on A4.
 3. At the counter, tick a box for every portion served. After the event, enter nothing back; the server list is the record while it is up.
 
 ## Admin page
