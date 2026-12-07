@@ -24,3 +24,15 @@ export type LunchCtx = {
   sessions: Sessions;
   now: () => number;
 };
+
+export function initLunchSchema(db: Db): void {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS lunch_pass (
+      team_id INTEGER PRIMARY KEY,
+      link_token TEXT NOT NULL UNIQUE,
+      portions INTEGER NOT NULL,
+      used INTEGER NOT NULL DEFAULT 0,
+      updated_at INTEGER NOT NULL
+    );
+  `);
+}
