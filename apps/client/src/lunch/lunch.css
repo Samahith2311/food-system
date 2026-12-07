@@ -86,7 +86,7 @@
   --fs-team: clamp(1.625rem, 1.2rem + 2.4vw, 2.5rem);
   --fs-code: clamp(1.75rem, 1.3rem + 2.4vw, 2.5rem);
   --fs-display: clamp(2.5rem, 1.6rem + 4.5vw, 4.5rem);
-  --fs-huge: clamp(4.5rem, 2.5rem + 14vw, 10rem);
+  --fs-huge: clamp(6rem, 3rem + 22vw, 12rem);
   /* temporary aliases for rules not yet rewritten */
   --bg: var(--paper);
   --surface-1: var(--plate);
