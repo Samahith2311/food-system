@@ -90,3 +90,15 @@ body { font-family: var(--font-pixel); font-weight: 700; letter-spacing: 0.04em;
 }
 @keyframes sweep { from { transform: translateY(0); } to { transform: translateY(440%); } }
 @media (prefers-reduced-motion: reduce) { .scanline::before { animation-duration: 14s; } }
+
+.status { min-height: 1.3em; text-align: center; font-size: clamp(10px, 3.2vw, 13px); color: var(--dim); text-transform: uppercase; }
+.status.offline { color: var(--bad); }
+.status.ok { color: var(--ok); }
+.center-note { height: 100dvh; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; font-size: 18px; color: var(--amber); line-height: 1.5; }
+.form { max-width: 380px; margin: 0 auto; padding: 28px 18px; display: flex; flex-direction: column; gap: 14px; }
+.form h1 { font-size: 20px; color: var(--accent); margin: 0 0 6px; text-transform: uppercase; }
+.form input, .btn { font: inherit; font-size: 16px; padding: 14px; background: #0d1630; color: var(--text); border: 2px solid var(--accent); border-radius: 0; }
+.btn { background: var(--accent); color: var(--bg); text-transform: uppercase; cursor: pointer; }
+.btn.secondary { background: transparent; color: var(--accent); }
+.btn:disabled { opacity: 0.5; }
+.error { color: var(--bad); font-size: 13px; min-height: 1.3em; }
