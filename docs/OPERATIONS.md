@@ -2,14 +2,24 @@
 
 ## Start
 
+Run every command from the repo root (the folder with `package.json`).
+
 ```
 npm install
-npm run init-event -w apps/server -- teams.csv   # creates .env with random secrets, imports teams
-npm run build -w apps/client                     # the server then serves the built client
+copy teams.example.csv teams.csv
+npm run init-event -w apps/server -- teams.csv
+npm run build -w apps/client
 npm run start -w apps/server
 ```
 
+1. `npm install` may print `install-scripts` warnings about `better-sqlite3` and `esbuild`. They are harmless: both ship ready-made binaries, so do not run `npm install-scripts approve`.
+2. Edit `teams.csv` first (header `name,leader_email,password`, one team per line; `teams.csv` is git-ignored because it holds passwords). On macOS or Linux use `cp` instead of `copy`.
+3. `init-event` creates `.env` in the repo root with random secrets (only if there is none) and imports the teams into `data/event.db`. Open `.env` and set `PUBLIC_URL` to your https link.
+4. After `start`, open `http://localhost:3000/admin` and paste `ADMIN_TOKEN` from `.env`.
+
 For development run `npm run dev:server` and `npm run dev:client` in two terminals. The client dev server proxies `/api` to port 3000.
+
+`.env` and `data/` always live in the repo root, even though npm runs the server scripts from `apps/server`.
 
 ## Settings
 
