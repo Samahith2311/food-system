@@ -15,3 +15,13 @@ export function initBaseSchema(db: Db): void {
     );
   `);
 }
+
+export function openDb(path: string): Db {
+  if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true });
+  const db = new Database(path);
+  db.pragma('journal_mode = WAL');
+  db.pragma('busy_timeout = 5000');
+  db.pragma('foreign_keys = ON');
+  initBaseSchema(db);
+  return db;
+}
