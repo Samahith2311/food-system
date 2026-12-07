@@ -271,9 +271,20 @@ export function renderLunchAdmin(container: HTMLElement, token: string): void {
     empty.textContent = shown.length ? '' : teams.length ? 'No teams match this search and filter' : 'No teams yet';
   }
 
+  // Rows that were not in the previous refresh get a brief highlight (none on the first load).
+  let seen: Set<number> | null = null;
   function renderFeed(recent: RecentScan[]): void {
+    const before = seen;
+    seen = new Set(recent.map((r) => r.id));
     clear(feed);
-    for (const r of recent) feed.append(logRow(r));
+    for (const r of recent) {
+      const row = logRow(r);
+      if (before && !before.has(r.id)) {
+        row.classList.add('is-new');
+        window.setTimeout(() => row.classList.remove('is-new'), 4000);
+      }
+      feed.append(row);
+    }
     feed.hidden = !recent.length;
     feedEmpty.textContent = recent.length ? '' : 'No scans yet. They show up here as volunteers scan passes.';
   }

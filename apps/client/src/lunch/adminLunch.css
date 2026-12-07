@@ -232,3 +232,10 @@
 .desk-live[data-state='loading'] .live-dot { animation: none; }
 .desk-live[data-state='error'] { background: var(--bad); color: var(--on-bad); }
 .desk-live[data-state='error'] .live-dot { animation: none; }
+
+/* New log rows: slide in and sit on a yellow wash that fades out after a few seconds (opacity only). */
+.feed-item { isolation: isolate; }
+.feed-item::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--live-tint); opacity: 0; transition: opacity var(--t-slow) var(--ease); pointer-events: none; }
+.feed-item.is-new::before { opacity: 1; }
+.feed-item.is-new { animation: log-in var(--t-slow) var(--ease); }
+@keyframes log-in { from { opacity: 0; transform: translateY(-4px); } }
