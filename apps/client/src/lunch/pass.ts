@@ -213,6 +213,7 @@ export function nextFetchDelay(msToBoundary: number): number {
 }
 
 export function mountPass(root: HTMLElement, source: PassSource): void {
+  document.title = 'Lunch pass';
   const view = buildCardView(root);
   const st: PassState = { pass: null, serverAtFetch: 0, perfAtFetch: performance.now(), online: true, notFound: false };
   let timer: number | undefined;

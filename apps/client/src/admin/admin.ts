@@ -12,6 +12,7 @@ function open(root: HTMLElement, token: string, who: string): void {
 
 /** Admin page: personal login (email + password), or the shared admin token. Kept in memory only. */
 export function mountAdmin(root: HTMLElement): void {
+  document.title = 'Lunch desk';
   const email = el('input', { id: 'admin-email', type: 'email', autocomplete: 'username', autocapitalize: 'off', spellcheck: 'false' });
   const password = el('input', { id: 'admin-password', type: 'password', autocomplete: 'current-password' });
   const token = el('input', { id: 'admin-token', type: 'password', autocomplete: 'off', spellcheck: 'false' });

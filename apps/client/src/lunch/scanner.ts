@@ -312,6 +312,7 @@ function bracketsIcon(): SVGSVGElement {
 
 /** /lunch/scan: PIN and scanner name first. The PIN lives in memory only. */
 export function mountScanner(root: HTMLElement): void {
+  document.title = 'Lunch scanner';
   const pin = el('input', { id: 'scanner-pin', type: 'password', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false' });
   const reveal = el('button', { class: 'reveal', type: 'button', 'aria-controls': 'scanner-pin', 'aria-pressed': 'false' }, 'Show');
   reveal.addEventListener('click', () => {
