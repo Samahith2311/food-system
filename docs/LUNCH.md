@@ -48,3 +48,35 @@ If `LUNCH_SECRET` or `LUNCH_SCANNER_TOKEN` is missing, too short or still an exa
 - A link is a secret for that team. Send it only to the team leader.
 - If a link leaks, press **New link** on that team in the admin page, then download `links.csv` again. The old link stops working at once.
 - Leaders who lose the link can log in at `/lunch` with the normal game login.
+
+## Counter runbook
+
+Set up 2 or 3 scanner phones at the counter. Each volunteer opens `/lunch/scan` on the HTTPS link (the camera needs HTTPS), enters the PIN and their own name. The name is stored with every scan.
+
+**Normal flow**
+
+1. The leader opens the pass and holds the phone toward the volunteer. The QR must be moving (the ring counts down).
+2. The volunteer points the camera at the QR. The screen turns green with the team name and how many portions are left, or red with the reason. It stays for 1.5 seconds.
+3. For a group at the counter, set the stepper to the number of portions first. If it is more than what is left, the scan is refused and nothing is taken. The stepper goes back to 1 after every good scan.
+4. The same QR read again within 3 seconds is ignored, so holding the phone still never double-scans.
+
+**Red screens**
+
+| Screen | Meaning | What to do |
+| --- | --- | --- |
+| Code expired | A screenshot or an old page | Ask the leader to show the live pass (the ring is moving) |
+| Used up | No portions left, with the time of the last scan | Check the time with the leader; use Undo or the admin if it was a mistake |
+| Only N left | Count was higher than what is left | Lower the stepper |
+| Bad code | Not a pass from this event | Use the manual path |
+| Network error | The phone lost the server | Try again; if it stays, use the manual path on another phone |
+
+**Manual fallback**
+
+- *Type the code*: the leader reads the 6 characters under the QR. Type them in the first box and press Go. It is checked exactly like a QR.
+- *Search the team*: type part of the team name in the second box and tap the team. This is logged as `manual` and shown in amber in the admin list, so the organisers can check it afterwards.
+- If the camera is blocked, the page says so and both manual boxes still work.
+
+**Undo**
+
+- The **Undo** button reverses the last successful scan on that phone, once. A second tap says "already undone".
+- To fix an older mistake, give the team one extra portion in the admin page (portions editor).
