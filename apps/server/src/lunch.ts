@@ -471,3 +471,13 @@ export function adminOverview(db: Db): AdminTeamRow[] {
     .all() as AdminTeamRow[];
   return rows;
 }
+
+export function recentScans(db: Db, limit = 40) {
+  return db
+    .prepare(
+      `SELECT s.id, s.at, t.name AS teamName, s.kind, s.count, s.scanner, s.ok, s.reason, s.undone_by AS undoneBy
+       FROM lunch_scans s LEFT JOIN teams t ON t.id = s.team_id
+       ORDER BY s.id DESC LIMIT ?`,
+    )
+    .all(limit);
+}
