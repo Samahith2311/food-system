@@ -43,3 +43,14 @@ test('two concurrent redeems for the last portion never exceed the total', async
   expect(fails[0].body.reason).toBe('no_portions_left');
   expect(passRow(srv.db, id).used).toBe(4);
 });
+
+test('count larger than what is left is refused and changes nothing', async () => {
+  const srv = await setup();
+  const id = teamId(srv.db, 'Alpha');
+  srv.db.prepare('UPDATE lunch_pass SET used = 2 WHERE team_id = ?').run(id);
+  const r = await post(srv, '/api/lunch/redeem', { code: codeFor(srv, 'Alpha'), count: 3, scanner: 'Asha' });
+  expect(r.body).toMatchObject({ ok: false, reason: 'no_portions_left', left: 2 });
+  expect(passRow(srv.db, id).used).toBe(2);
+  const ok = await post(srv, '/api/lunch/redeem', { code: codeFor(srv, 'Alpha'), count: 2, scanner: 'Asha' });
+  expect(ok.body).toMatchObject({ ok: true, used: 4, left: 0 });
+});
