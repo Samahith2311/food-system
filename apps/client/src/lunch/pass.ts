@@ -69,7 +69,7 @@ function buildCardView(root: HTMLElement): View {
 
   const secs = el('span', { class: 'secs mono' }, '--');
   const ring = el('div', { class: 'ring', 'aria-hidden': 'true' }, svg, secs);
-  const short = el('div', { class: 'code-value mono' }, '------');
+  const short = el('div', { class: 'code-value mono' }, el('span', {}, '---'), el('span', {}, '---'));
   const img = el('img', { alt: 'Lunch pass QR code', draggable: 'false' });
   const cover = el('div', { class: 'qr-cover' }, 'Connecting');
   const frame = el('div', { class: 'qr-frame dead' }, img, cover);
@@ -119,6 +119,17 @@ function renderPips(view: View, portions: number, used: number): void {
   }
 }
 
+/** Backup code in two groups of three ("K7Q 2MP"), dashes when there is no live code. */
+function renderCode(node: HTMLElement, code: string): void {
+  const text = code || '------';
+  const half = Math.ceil(text.length / 2);
+  const [a, b] = Array.from(node.children);
+  setText(a, text.slice(0, half));
+  setText(b, text.slice(half));
+  node.classList.toggle('blank', !code);
+  if (node.getAttribute('aria-label') !== text) node.setAttribute('aria-label', code || 'No code');
+}
+
 function renderRing(view: View, msLeft: number, live: boolean): void {
   const frac = live ? Math.max(0, Math.min(1, msLeft / CODE_WINDOW_MS)) : 0;
   view.bar.setAttribute('stroke-dashoffset', String(RING_C * (1 - frac)));
@@ -140,7 +151,7 @@ function render(view: View, st: PassState): void {
     const left = Math.max(0, st.pass.portions - st.pass.used);
     setText(view.left, `${left} of ${st.pass.portions} left`);
     view.left.classList.toggle('none', left === 0);
-    setText(view.short, live ? st.pass.shortCode : '------');
+    renderCode(view.short, live ? st.pass.shortCode : '');
     if (view.img.dataset.code !== st.pass.code) {
       view.img.dataset.code = st.pass.code;
       view.img.src = qrDataUrl(st.pass.code);
