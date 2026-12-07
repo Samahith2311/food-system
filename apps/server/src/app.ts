@@ -30,3 +30,11 @@ export function createApp({ db, cfg, now = Date.now }: AppDeps): Express {
   mountLunch(app, { db, cfg, sessions, now });
   return app;
 }
+
+/** Serve the built client and fall back to index.html so path routes like /lunch/scan work. */
+export function mountClient(app: Express): void {
+  const dist = join(dirname(fileURLToPath(import.meta.url)), '../../client/dist');
+  if (!existsSync(dist)) return;
+  app.use(express.static(dist));
+  app.get(/^\/(?!api\/).*/, (_req, res) => res.sendFile(join(dist, 'index.html')));
+}
