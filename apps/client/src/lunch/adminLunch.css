@@ -211,3 +211,24 @@
 .toast[data-tone='ok'] { box-shadow: inset 4px 0 0 var(--ok), var(--shadow-lift); }
 .toast[data-tone='error'] { background: var(--bad); color: var(--on-bad); }
 @keyframes toast-in { from { opacity: 0; transform: translate(-50%, 8px); } }
+
+/* Live indicator: the pass's yellow strip in miniature. Blinks while fresh, turns red when loading fails. */
+.desk-live {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--tap);
+  padding: 0 var(--s-4);
+  border-radius: var(--r-sm);
+  background: var(--live);
+  color: var(--on-live);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.desk-live .live-dot { width: 10px; height: 10px; }
+.desk-live[data-state='loading'] { background: var(--plate-3); color: var(--ink); }
+.desk-live[data-state='loading'] .live-dot { animation: none; }
+.desk-live[data-state='error'] { background: var(--bad); color: var(--on-bad); }
+.desk-live[data-state='error'] .live-dot { animation: none; }

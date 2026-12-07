@@ -153,6 +153,8 @@ const FILTERS: Array<{ key: Filter; label: string; test: (t: TeamRow) => boolean
   { key: 'full', label: 'All 4 used', test: (t) => t.used >= t.portions },
 ];
 
+const REFRESH_MS = 10_000;
+
 type Tone = 'info' | 'ok' | 'error';
 type Say = (text: string, tone?: Tone) => void;
 
@@ -206,6 +208,8 @@ export function renderLunchAdmin(container: HTMLElement, token: string): void {
   const links = el('button', { class: 'btn-sm', type: 'button', onclick: () => downloadCsv(token, '/api/admin/lunch/links.csv', 'links.csv').catch(() => say('Download failed', 'error')) }, 'Download links.csv');
   const scans = el('button', { class: 'btn-sm', type: 'button', onclick: () => downloadCsv(token, '/api/admin/lunch/scans.csv', 'scans.csv').catch(() => say('Download failed', 'error')) }, 'Download scans.csv');
   const headline = buildHeadline();
+  const liveText = el('span', {}, 'Loading');
+  const live = el('div', { class: 'desk-live', 'data-state': 'loading' }, el('span', { class: 'live-dot', 'aria-hidden': 'true' }), liveText);
 
   // Search and filter work on the teams already loaded; nothing extra is fetched.
   let teams: TeamRow[] = [];
@@ -231,7 +235,7 @@ export function renderLunchAdmin(container: HTMLElement, token: string): void {
       'header',
       { class: 'desk-head' },
       el('div', { class: 'desk-title' }, el('span', { class: 'micro' }, 'MOTHER · Admin'), el('h2', {}, 'Lunch desk')),
-      el('div', { class: 'toolbar' }, refresh, links, scans),
+      el('div', { class: 'toolbar' }, live, refresh, links, scans),
     ),
     headline.node,
     el(
@@ -274,20 +278,81 @@ export function renderLunchAdmin(container: HTMLElement, token: string): void {
     feedEmpty.textContent = recent.length ? '' : 'No scans yet. They show up here as volunteers scan passes.';
   }
 
+  // Live refresh: every 10 s while this tab is visible, paused while hidden, at once when it comes back.
+  let lastOk = 0;
+  let inFlight = false;
+  let auto = true;
+  let loadError = false;
+  const fail = (text: string) => {
+    loadError = true;
+    live.dataset.state = 'error';
+    say(text, 'error');
+  };
+
   async function load(): Promise<void> {
-    const res = await adminFetch(token, '/api/admin/lunch');
-    if (res.status === 401) return say('Wrong admin token', 'error');
-    if (res.status === 503) return say('Lunch is switched off: check LUNCH_SECRET and LUNCH_SCANNER_TOKEN in .env', 'error');
-    if (!res.ok) return say('Could not load lunch data', 'error');
-    const data = (await res.json()) as Overview;
-    headline.update(data.totals);
-    teams = data.teams;
-    renderTeams();
-    renderFeed(data.recent);
+    if (inFlight) return;
+    inFlight = true;
+    try {
+      let res: Response;
+      try {
+        res = await adminFetch(token, '/api/admin/lunch');
+      } catch {
+        return fail('Cannot reach the server');
+      }
+      if (res.status === 401) {
+        auto = false;
+        return fail('Wrong admin token');
+      }
+      if (res.status === 503) return fail('Lunch is switched off: check LUNCH_SECRET and LUNCH_SCANNER_TOKEN in .env');
+      if (!res.ok) return fail('Could not load lunch data');
+      const data = (await res.json()) as Overview;
+      headline.update(data.totals);
+      teams = data.teams;
+      renderTeams();
+      renderFeed(data.recent);
+      lastOk = performance.now();
+      live.dataset.state = 'ok';
+      if (loadError) {
+        loadError = false;
+        say('');
+      }
+    } finally {
+      inFlight = false;
+      renderLive();
+    }
   }
-  const ticker = window.setInterval(() => {
-    if (!container.isConnected) return window.clearInterval(ticker);
-    for (const t of container.querySelectorAll<HTMLElement>('time[data-at]')) t.textContent = relTime(Number(t.dataset.at));
-  }, 30_000);
+
+  function renderLive(): void {
+    if (!lastOk) {
+      liveText.textContent = live.dataset.state === 'error' ? 'Not loaded' : 'Loading';
+      return;
+    }
+    const s = Math.round((performance.now() - lastOk) / 1000);
+    liveText.textContent = s < 2 ? 'Updated just now' : s < 60 ? `Updated ${s} s ago` : `Updated ${Math.floor(s / 60)} min ago`;
+  }
+
+  const events = new AbortController();
+  let ticks = 0;
+  const stop = () => {
+    window.clearInterval(clock);
+    window.clearInterval(poll);
+    window.clearTimeout(toastTimer);
+    events.abort();
+  };
+  const clock = window.setInterval(() => {
+    if (!section.isConnected) return stop();
+    renderLive();
+    if (++ticks % 15 === 0) for (const t of container.querySelectorAll<HTMLElement>('time[data-at]')) t.textContent = relTime(Number(t.dataset.at));
+  }, 1000);
+  const poll = window.setInterval(() => {
+    if (auto && document.visibilityState === 'visible') void load();
+  }, REFRESH_MS);
+  document.addEventListener(
+    'visibilitychange',
+    () => {
+      if (auto && document.visibilityState === 'visible') void load();
+    },
+    { signal: events.signal },
+  );
   void load();
 }
