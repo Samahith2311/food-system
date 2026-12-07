@@ -75,3 +75,24 @@ function teamRow(token: string, t: TeamRow, msg: HTMLElement, reload: () => void
     el('td', {}, relink),
   );
 }
+
+function recentTable(rows: RecentScan[]): HTMLElement {
+  const body = el('tbody');
+  for (const r of rows) {
+    const cls = !r.ok ? 'fail' : r.kind === 'manual' ? 'manual' : '';
+    body.append(
+      el(
+        'tr',
+        { class: cls },
+        el('td', {}, fmtTime(r.at)),
+        el('td', {}, r.teamName ?? '-'),
+        el('td', {}, r.kind),
+        el('td', {}, String(r.count)),
+        el('td', {}, r.scanner),
+        el('td', {}, r.ok ? 'ok' : r.reason ?? 'failed'),
+      ),
+    );
+  }
+  const head = el('tr', {}, ...['Time', 'Team', 'Kind', 'Count', 'Scanner', 'Result'].map((h) => el('th', {}, h)));
+  return el('table', {}, el('thead', {}, head), body);
+}
