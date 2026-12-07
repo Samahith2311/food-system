@@ -48,10 +48,18 @@ function parseTeamsCsv(text: string): TeamInput[] {
   return rows;
 }
 
+/** npm runs workspace scripts inside apps/server, so look where the command was typed (INIT_CWD) first. */
+function resolveCsvPath(arg: string): string {
+  if (isAbsolute(arg)) return arg;
+  const candidates = [resolve(process.env.INIT_CWD ?? process.cwd(), arg), resolve(ROOT_DIR, arg), resolve(process.cwd(), arg)];
+  return candidates.find((p) => existsSync(p)) ?? candidates[0];
+}
+
 function main(): void {
   writeEnvIfMissing(resolve(ROOT_DIR, '.env'));
-  const csvPath = process.argv[2];
-  if (!csvPath) return;
+  const arg = process.argv[2];
+  if (!arg) return;
+  const csvPath = resolveCsvPath(arg);
   const cfg = loadConfig();
   const db = openDb(cfg.dbPath);
   const added = importTeams(db, parseTeamsCsv(readFileSync(csvPath, 'utf8')));
