@@ -2,11 +2,12 @@ import '../lunch/lunch.css';
 import { clear, el } from '../ui/dom';
 import { renderLunchAdmin } from '../lunch/adminLunch';
 
-function open(root: HTMLElement, token: string): void {
+/** The token and who signed in live in memory only; Sign out drops them and shows the login again. */
+function open(root: HTMLElement, token: string, who: string): void {
   const holder = el('main', { class: 'admin-page' });
   clear(root);
   root.append(holder);
-  renderLunchAdmin(holder, token);
+  renderLunchAdmin(holder, token, { who, onSignOut: () => mountAdmin(root) });
 }
 
 /** Admin page: personal login (email + password), or the shared admin token. Kept in memory only. */
