@@ -300,6 +300,19 @@ button, input { font: inherit; color: inherit; }
 .status { min-height: 1.35em; font-size: var(--fs-small); line-height: 1.35; color: var(--ink-3); }
 .status.offline { color: var(--bad-ink); }
 
+/* Loading: grey blocks where the team, QR and plates will appear (opacity pulse only). */
+.pass[data-state='loading'] .team,
+.pass[data-state='loading'] .qr-frame,
+.pass[data-state='loading'] .plates::before {
+  background: var(--plate-3);
+  box-shadow: none;
+  animation: skeleton 1.1s ease-in-out infinite alternate;
+}
+.pass[data-state='loading'] .team { width: 70%; height: 1.05em; border-radius: var(--r-sm); }
+.pass[data-state='loading'] .plates::before { content: ''; width: 152px; height: 32px; border-radius: var(--r-sm); }
+.pass[data-state='loading'] .qr-cover { opacity: 0; }
+@keyframes skeleton { to { opacity: 0.45; } }
+
 .center-note { min-height: 100dvh; display: flex; align-items: center; justify-content: center; text-align: center; padding: var(--s-5); color: var(--amber); }
 
 /* Forms and buttons shared by the three login screens */
