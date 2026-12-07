@@ -149,3 +149,8 @@ async function keepAwake(): Promise<void> {
     sentinel = null;
   }
 }
+
+/** Time until the next fetch: at the next window boundary, or after 15 s, whichever comes first. */
+export function nextFetchDelay(msToBoundary: number): number {
+  return Math.max(1000, Math.min(15_000, msToBoundary + 150));
+}
