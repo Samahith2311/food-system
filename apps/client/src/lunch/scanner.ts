@@ -64,3 +64,16 @@ function buildResult(): { node: HTMLElement; api: ResultView } {
   };
   return { node, api };
 }
+
+function buildStepper(): { node: HTMLElement; get(): number; reset(): void } {
+  let n = 1;
+  const num = el('div', { class: 'n' }, '1');
+  const set = (v: number) => {
+    n = Math.max(1, Math.min(MAX_STEP, v));
+    num.textContent = String(n);
+  };
+  const minus = el('button', { type: 'button', 'aria-label': 'Fewer portions', onclick: () => set(n - 1) }, '-');
+  const plus = el('button', { type: 'button', 'aria-label': 'More portions', onclick: () => set(n + 1) }, '+');
+  const node = el('div', { class: 'stepper' }, minus, el('div', {}, num, el('div', { class: 'cap' }, 'portions')), plus);
+  return { node, get: () => n, reset: () => set(1) };
+}
