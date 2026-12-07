@@ -38,11 +38,34 @@ function writeEnvIfMissing(path: string): void {
   console.log(`Created ${path}. Open it and set PUBLIC_URL to your https link.`);
 }
 
+/** One CSV line to cells. Handles "quoted, cells" and "" inside quotes. */
+function splitCsvLine(line: string): string[] {
+  const out: string[] = [];
+  let cell = '';
+  let quoted = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (quoted) {
+      if (ch === '"' && line[i + 1] === '"') {
+        cell += '"';
+        i++;
+      } else if (ch === '"') quoted = false;
+      else cell += ch;
+    } else if (ch === '"') quoted = true;
+    else if (ch === ',') {
+      out.push(cell.trim());
+      cell = '';
+    } else cell += ch;
+  }
+  out.push(cell.trim());
+  return out;
+}
+
 function parseTeamsCsv(text: string): TeamInput[] {
   const rows: TeamInput[] = [];
-  const lines = text.split(/\r?\n/).filter((l) => l.trim());
+  const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter((l) => l.trim());
   for (const line of lines.slice(1)) {
-    const [name = '', leaderEmail = '', password = ''] = line.split(',').map((c) => c.trim().replace(/^"|"$/g, ''));
+    const [name = '', leaderEmail = '', password = ''] = splitCsvLine(line);
     if (name) rows.push({ name, leaderEmail, password });
   }
   return rows;
