@@ -18,3 +18,11 @@ async function setup(): Promise<TestServer> {
 function codeFor(server: TestServer, name: string): string {
   return mintCode(SECRET, teamId(server.db, name), server.clock.now);
 }
+
+test('redeem takes one portion and reports what is left', async () => {
+  const srv = await setup();
+  const r = await post(srv, '/api/lunch/redeem', { code: codeFor(srv, 'Alpha'), scanner: 'Asha' });
+  expect(r.status).toBe(200);
+  expect(r.body).toMatchObject({ ok: true, teamName: 'Alpha', portions: 4, used: 1, left: 3 });
+  expect(passRow(srv.db, teamId(srv.db, 'Alpha')).used).toBe(1);
+});
