@@ -78,7 +78,7 @@ Set up 2 or 3 scanner phones at the counter. Each volunteer opens `/lunch/scan` 
 
 **Undo**
 
-- The **Undo** button reverses the last successful scan on that phone, once. A second tap says "already undone".
+- The **Undo** button reverses the last successful scan made on that phone, once. After an undo it stays grey until the next scan.
 - To fix an older mistake, give the team one extra portion in the admin page (portions editor).
 
 ## Printed backup list
