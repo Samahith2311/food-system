@@ -10,7 +10,7 @@
 .staff-login input { background: var(--staff-2); color: var(--on-staff); border-color: var(--staff-rule); }
 .staff-login input::placeholder { color: var(--on-staff-2); }
 .staff-login input:focus { border-color: var(--on-staff); }
-.staff-login .error { color: #ff9a94; }
+.staff-login .error { color: var(--bad-on-staff); }
 .staff-login .link { color: var(--on-staff-2); }
 .staff-login .link:hover { color: var(--on-staff); }
 .staff-login :focus-visible { outline-color: var(--live); }
