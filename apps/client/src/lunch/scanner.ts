@@ -100,8 +100,8 @@ function buildStepper(): { node: HTMLElement; get(): number; reset(): void } {
   return { node, get: () => n, reset: () => set(1) };
 }
 
-/** Camera preview with the reticle. A blocked or missing camera shows a clear message instead and calls onFail. */
-function buildCameraPanel(onRaw: (text: string) => void, onFail: () => void): { node: HTMLElement; stop(): void } {
+/** Camera preview with the reticle. A blocked or missing camera removes the preview and calls onFail with a plain sentence. */
+function buildCameraPanel(onRaw: (text: string) => void, onFail: (text: string) => void): { node: HTMLElement; stop(): void } {
   const video = el('video', { playsinline: true, muted: true, autoplay: true });
   const note = el('div', { class: 'cam-note' }, 'Starting camera');
   const reticle = el('div', { class: 'reticle', 'aria-hidden': 'true' }, el('i', { class: 'tl' }), el('i', { class: 'tr' }), el('i', { class: 'bl' }), el('i', { class: 'br' }));
@@ -114,13 +114,10 @@ function buildCameraPanel(onRaw: (text: string) => void, onFail: () => void): { 
     })
     .catch((err) => {
       const kind = err instanceof CameraProblem ? err.kind : 'failed';
-      const alert = svg('0 0 24 24', [['path', { d: 'M12 3.5l9.5 16.5h-19z' }], ['path', { d: 'M12 10v4.5M12 17.5v.01' }]]);
-      clear(note);
-      note.setAttribute('role', 'alert');
-      note.append(alert, el('p', {}, cameraProblemText(kind)));
+      note.remove();
       video.remove();
       reticle.remove();
-      onFail();
+      onFail(cameraProblemText(kind));
     });
   return { node: viewport, stop: () => stopper?.stop() };
 }
@@ -187,13 +184,25 @@ function buildManualPanel(session: Session, count: () => number, run: RedeemRunn
   );
 }
 
+/** Portions this phone has served in this session, from results already received (nothing extra is fetched). */
+function tallyText(n: number): string {
+  return `Served on this phone: ${n} ${n === 1 ? 'portion' : 'portions'}`;
+}
+
 function showScanner(root: HTMLElement, session: Session): void {
   const result = buildResult();
   const stepper = buildStepper();
   const undo = el('button', { class: 'undo', type: 'button', disabled: true, 'aria-label': 'Undo last scan' }, svg('0 0 24 24', [['path', { d: 'M9 14L4 9l5-5' }], ['path', { d: 'M4 9h10.5a5.5 5.5 0 0 1 0 11H11' }]]), el('span', {}, 'Undo'));
+  const tally = el('p', { class: 'tally' }, tallyText(0));
+  let served = 0;
   let busy = false;
   let last: { scanId: number; teamName: string; count: number } | null = null;
   let lastRaw = { text: '', at: 0 };
+
+  const addServed = (n: number) => {
+    served = Math.max(0, served + n);
+    tally.textContent = tallyText(served);
+  };
 
   const run: RedeemRunner = async (call) => {
     if (busy) return;
@@ -205,6 +214,7 @@ function showScanner(root: HTMLElement, session: Session): void {
         last = { scanId: data.scanId, teamName: data.teamName ?? '', count };
         undo.disabled = false;
         stepper.reset();
+        addServed(count);
         await result.api.show('ok', { title: data.teamName || 'OK', count: data.left ?? 0, small: count > 1 ? `${count} portions taken` : '' });
       } else {
         const t = reasonText(data);
@@ -238,6 +248,7 @@ function showScanner(root: HTMLElement, session: Session): void {
       if (data.ok) {
         last = null;
         undo.disabled = true;
+        addServed(-target.count);
         await result.api.show('info', { title: 'Undone', count: data.left ?? 0, sub: target.teamName });
       } else {
         await result.api.show('bad', { title: 'Cannot undo', sub: data.reason === 'already_undone' ? 'This scan was already undone.' : 'Try again.' });
@@ -249,8 +260,15 @@ function showScanner(root: HTMLElement, session: Session): void {
     }
   });
 
+  // Manual sheet: slides up above the dock. It opens by itself (and stays open) when the camera fails.
   const manual = buildManualPanel(session, stepper.get, run);
-  manual.id = 'manual-panel';
+  const close = el('button', { class: 'sheet-close', type: 'button', 'aria-label': 'Close manual entry' }, svg('0 0 24 24', [['path', { d: 'M6 6l12 12M18 6L6 18' }]]));
+  const sheet = el(
+    'section',
+    { class: 'sheet', id: 'manual-panel', 'aria-labelledby': 'manual-title' },
+    el('div', { class: 'sheet-head' }, el('h2', { class: 'sheet-title', id: 'manual-title' }, 'Type the code or find the team'), close),
+    manual,
+  );
   const toggle = el(
     'button',
     { class: 'manual-toggle', type: 'button', 'aria-expanded': 'false', 'aria-controls': 'manual-panel' },
@@ -258,18 +276,30 @@ function showScanner(root: HTMLElement, session: Session): void {
     el('span', {}, 'Type code or find team'),
   );
   const screen = el('main', { class: 'scan' });
-  toggle.addEventListener('click', () => {
-    const open = screen.classList.toggle('manual-open');
+  const setOpen = (open: boolean, focus = true) => {
+    screen.classList.toggle('manual-open', open);
     toggle.setAttribute('aria-expanded', String(open));
+    if (!focus) return;
     if (open) manual.querySelector('input')?.focus();
+    else toggle.focus();
+  };
+  toggle.addEventListener('click', () => setOpen(!screen.classList.contains('manual-open')));
+  close.addEventListener('click', () => setOpen(false));
+  screen.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape' && screen.classList.contains('manual-open') && !screen.classList.contains('no-camera')) setOpen(false);
   });
 
-  const camera = buildCameraPanel(onRaw, () => screen.classList.add('no-camera'));
+  const camera = buildCameraPanel(onRaw, (text) => {
+    const alert = svg('0 0 24 24', [['path', { d: 'M12 3.5l9.5 16.5h-19z' }], ['path', { d: 'M12 10v4.5M12 17.5v.01' }]]);
+    sheet.insertBefore(el('div', { class: 'cam-problem', role: 'alert' }, alert, el('p', {}, text)), manual);
+    screen.classList.add('no-camera');
+    setOpen(true, false);
+  });
   window.addEventListener('pagehide', () => camera.stop());
   screen.append(
-    el('header', { class: 'scan-head' }, el('span', { class: 'scan-title' }, bracketsIcon(), 'Lunch scanner'), el('span', { class: 'scan-who' }, session.scanner)),
     camera.node,
-    el('section', { class: 'dock', 'aria-label': 'Scan controls' }, el('div', { class: 'dock-row' }, stepper.node, undo), toggle, manual),
+    el('header', { class: 'scan-head' }, el('span', { class: 'scan-title' }, bracketsIcon(), 'Lunch scanner'), el('span', { class: 'scan-who' }, session.scanner)),
+    el('section', { class: 'dock', 'aria-label': 'Scan controls' }, sheet, tally, el('div', { class: 'dock-row' }, stepper.node, undo), toggle),
   );
   clear(root);
   root.append(screen, result.node);
