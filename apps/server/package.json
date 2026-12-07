@@ -8,6 +8,8 @@
     "start": "tsx src/index.ts",
     "init-event": "tsx src/init-event.ts",
     "init-admins": "tsx src/init-admins.ts",
+    "loadtest": "tsx scripts/loadtest.ts",
+    "serve": "tsx scripts/serve.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run"
   },
