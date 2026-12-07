@@ -87,3 +87,15 @@ function buildCardView(root: HTMLElement): View {
   root.append(el('div', { class: 'pass' }, card, el('div', { class: 'scanline' })));
   return { team, pips, left, frame, img, cover, ring, bar, secs, short, status };
 }
+
+function renderPips(view: View, portions: number, used: number): void {
+  const key = `${portions}/${used}`;
+  if (view.pips.dataset.key === key) return;
+  view.pips.dataset.key = key;
+  clear(view.pips);
+  if (portions > 12) {
+    view.pips.append(el('div', { class: 'pip-text' }, `${used} / ${portions} used`));
+    return;
+  }
+  for (let i = 0; i < portions; i++) view.pips.append(el('div', { class: i < used ? 'pip used' : 'pip' }));
+}
