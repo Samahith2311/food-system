@@ -524,3 +524,17 @@ function mountAdminPortionsRoute(router: Router, ctx: LunchCtx): void {
     return { ok: true, teamKey: team.key, portions };
   });
 }
+
+function mountAdminRelinkRoute(router: Router, ctx: LunchCtx): void {
+  lunchRoute(router, 'post', '/api/admin/lunch/:teamKey/relink', adminGuard(ctx.cfg.adminToken), (req, res) => {
+    const team = getTeamByKey(ctx.db, String(req.params.teamKey));
+    if (!team) {
+      res.status(404).json({ error: 'not_found' });
+      return;
+    }
+    ensurePasses(ctx.db, ctx.cfg.lunchPortions, ctx.now());
+    const token = randomBytes(16).toString('hex');
+    ctx.db.prepare('UPDATE lunch_pass SET link_token = ?, updated_at = ? WHERE team_id = ?').run(token, ctx.now(), team.id);
+    return { ok: true, teamKey: team.key, link: `${ctx.cfg.publicUrl}/lunch/${token}` };
+  });
+}
