@@ -88,32 +88,60 @@ function recentTable(rows: RecentScan[]): HTMLElement {
   return el('table', {}, el('thead', {}, head), body);
 }
 
+type Tone = 'info' | 'ok' | 'error';
+type Say = (text: string, tone?: Tone) => void;
+
+/** Stat card: big number, "of total", and a meter (the bar is scaled with transform). */
+function statCard(label: string, value: number, total: number): HTMLElement {
+  const frac = total > 0 ? Math.min(1, value / total) : 0;
+  return el(
+    'div',
+    { class: 'stat' },
+    el('span', { class: 'micro' }, label),
+    el('div', { class: 'stat-value' }, el('span', { class: 'stat-n' }, String(value)), el('span', { class: 'stat-of' }, `of ${total}`)),
+    el('div', { class: 'meter', 'aria-hidden': 'true' }, el('div', { class: 'meter-fill', style: `transform: scaleX(${frac})` })),
+    el('span', { class: 'stat-pct' }, `${Math.round(frac * 100)}%`),
+  );
+}
+
 /** Small Lunch section for the admin page: totals, per-team list (4 portions each, fixed), CSV buttons. */
 export function renderLunchAdmin(container: HTMLElement, token: string): void {
-  const msg = el('div', { class: 'msg' });
-  const body = el('div');
-  const section = el('section', { class: 'lunch-admin' }, el('h2', {}, 'Lunch'), msg, body);
+  const msg = el('div', { class: 'status-area', role: 'status', 'aria-live': 'polite' });
+  const say: Say = (text, tone = 'info') => {
+    msg.textContent = text;
+    msg.dataset.tone = tone;
+  };
+  const tools = el('div', { class: 'toolbar' });
+  const body = el('div', { class: 'admin-body' });
+  const section = el(
+    'section',
+    { class: 'lunch-admin' },
+    el('header', { class: 'admin-head' }, el('div', {}, el('span', { class: 'micro' }, 'Admin'), el('h2', {}, 'Lunch')), tools),
+    msg,
+    body,
+  );
   clear(container);
   container.append(section);
 
   async function load(): Promise<void> {
     const res = await adminFetch(token, '/api/admin/lunch');
-    if (res.status === 401) return void (msg.textContent = 'Wrong admin token');
-    if (res.status === 503) return void (msg.textContent = 'Lunch is switched off: check LUNCH_SECRET and LUNCH_SCANNER_TOKEN in .env');
-    if (!res.ok) return void (msg.textContent = 'Could not load lunch data');
+    if (res.status === 401) return say('Wrong admin token', 'error');
+    if (res.status === 503) return say('Lunch is switched off: check LUNCH_SECRET and LUNCH_SCANNER_TOKEN in .env', 'error');
+    if (!res.ok) return say('Could not load lunch data', 'error');
     const data = (await res.json()) as Overview;
-    const refresh = el('button', { type: 'button', onclick: () => void load() }, 'Refresh');
-    const links = el('button', { type: 'button', onclick: () => downloadCsv(token, '/api/admin/lunch/links.csv', 'links.csv').catch(() => (msg.textContent = 'Download failed')) }, 'links.csv');
-    const scans = el('button', { type: 'button', onclick: () => downloadCsv(token, '/api/admin/lunch/scans.csv', 'scans.csv').catch(() => (msg.textContent = 'Download failed')) }, 'scans.csv');
+    const refresh = el('button', { class: 'btn-sm', type: 'button', onclick: () => void load() }, 'Refresh');
+    const links = el('button', { class: 'btn-sm', type: 'button', onclick: () => downloadCsv(token, '/api/admin/lunch/links.csv', 'links.csv').catch(() => say('Download failed', 'error')) }, 'links.csv');
+    const scans = el('button', { class: 'btn-sm', type: 'button', onclick: () => downloadCsv(token, '/api/admin/lunch/scans.csv', 'scans.csv').catch(() => say('Download failed', 'error')) }, 'scans.csv');
+    clear(tools);
+    tools.append(refresh, links, scans);
     const rows = el('tbody');
     for (const t of data.teams) rows.append(teamRow(token, t, msg));
     const head = el('tr', {}, ...['Team', 'Used', 'Last scan', 'Scans', ''].map((h) => el('th', {}, h)));
     clear(body);
     body.append(
-      el('div', { class: 'totals' }, `Eaten ${data.totals.eaten} of ${data.totals.portions} portions · ${data.totals.teamsEaten} of ${data.totals.teams} teams have eaten`),
-      el('div', { class: 'bar' }, refresh, links, scans),
+      el('div', { class: 'stats' }, statCard('Portions eaten', data.totals.eaten, data.totals.portions), statCard('Teams that have eaten', data.totals.teamsEaten, data.totals.teams)),
       el('table', {}, el('thead', {}, head), rows),
-      el('h2', {}, 'Recent scans'),
+      el('h3', {}, 'Recent scans'),
       recentTable(data.recent),
     );
   }
