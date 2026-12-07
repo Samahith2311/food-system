@@ -84,3 +84,30 @@ export function shortCode(secret: string, teamId: number, window: number): strin
 export function normalizeShortCode(input: string): string {
   return String(input ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 }
+
+export type ShortVerifyResult =
+  | { ok: true; teamId: number; window: number }
+  | { ok: false; reason: 'bad_code' | 'expired'; teamId?: number };
+
+/** Find which team a typed short code belongs to (current or previous window). */
+export function verifyShortCode(secret: string, input: string, nowMs: number, teamIds: number[]): ShortVerifyResult {
+  const wanted = normalizeShortCode(input);
+  if (wanted.length !== 6) return { ok: false, reason: 'bad_code' };
+  const current = windowOf(nowMs);
+  for (const teamId of teamIds) {
+    for (let age = 0; age <= 1; age++) {
+      if (macEquals(shortCode(secret, teamId, current - age), wanted)) {
+        return { ok: true, teamId, window: current - age };
+      }
+    }
+  }
+  // Tell a stale code apart from a made-up one by looking a little further back.
+  for (const teamId of teamIds) {
+    for (let age = 2; age <= 15; age++) {
+      if (macEquals(shortCode(secret, teamId, current - age), wanted)) {
+        return { ok: false, reason: 'expired', teamId };
+      }
+    }
+  }
+  return { ok: false, reason: 'bad_code' };
+}
