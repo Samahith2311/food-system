@@ -49,6 +49,7 @@ type View = {
   secs: HTMLElement;
   short: HTMLElement;
   status: HTMLElement;
+  chip: HTMLElement;
 };
 
 /** The pass is a ticket: head, team, QR tile, portions, a perforation, then the stub with ring and backup code. */
@@ -77,11 +78,12 @@ function buildCardView(root: HTMLElement): View {
   const pips = el('div', { class: 'pips', 'aria-hidden': 'true' });
   const left = el('div', { class: 'left-label' }, '');
   const status = el('div', { class: 'status', 'aria-live': 'polite' }, '');
+  const chip = el('span', {}, 'Connecting');
   const card = el(
     'article',
     { class: 'card' },
     el('div', { class: 'sweep', 'aria-hidden': 'true' }),
-    el('header', { class: 'card-head' }, el('span', { class: 'micro' }, 'MOTHER · Lunch pass')),
+    el('header', { class: 'card-head' }, el('span', { class: 'micro' }, 'MOTHER · Lunch pass'), el('span', { class: 'live-chip' }, el('span', { class: 'live-dot' }), chip)),
     team,
     el('div', { class: 'qr-slot' }, frame),
     el('div', { class: 'portions' }, pips, left),
@@ -92,7 +94,7 @@ function buildCardView(root: HTMLElement): View {
   const pass = el('main', { class: 'pass' }, card);
   clear(root);
   root.append(pass);
-  return { root: pass, team, pips, left, frame, img, cover, ring, bar, secs, short, status };
+  return { root: pass, team, pips, left, frame, img, cover, ring, bar, secs, short, status, chip };
 }
 
 /** Used portions are punched holes. A portion used while the page is open gets the punch animation. */
@@ -143,8 +145,23 @@ function coverText(st: PassState): string {
   return st.online ? 'Refreshing' : 'Offline\nReconnecting';
 }
 
+type ViewState = 'loading' | 'live' | 'refreshing' | 'offline' | 'void';
+const CHIP_TEXT: Record<ViewState, string> = { loading: 'Connecting', live: 'Live', refreshing: 'Refreshing', offline: 'Offline', void: 'Not valid' };
+
+/** Which of the existing states the page is in, for styling only. */
+function viewState(st: PassState, live: boolean): ViewState {
+  if (st.notFound) return 'void';
+  if (live) return 'live';
+  if (!st.online) return 'offline';
+  return st.pass ? 'refreshing' : 'loading';
+}
+
 function render(view: View, st: PassState): void {
   const live = isLive(st);
+  const state = viewState(st, live);
+  if (view.root.dataset.state !== state) view.root.dataset.state = state;
+  view.root.classList.toggle('is-offline', !st.online);
+  setText(view.chip, CHIP_TEXT[state]);
   if (st.pass) {
     setText(view.team, st.pass.teamName);
     renderPips(view, st.pass.portions, st.pass.used);

@@ -104,6 +104,28 @@ button, input { font: inherit; color: inherit; }
 }
 .card > :not(.sweep) { position: relative; z-index: 1; }
 .card-head { grid-area: head; display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); min-height: 28px; }
+/* LIVE chip: cyan and blinking only while the code is live */
+.live-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: var(--r-pill);
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px rgba(79, 195, 255, 0.4);
+}
+.live-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; animation: blink 1.6s ease-in-out infinite; }
+@keyframes blink { 50% { opacity: 0.25; } }
+.pass:not([data-state='live']) .live-dot { animation: none; }
+.pass[data-state='loading'] .live-chip, .pass[data-state='refreshing'] .live-chip { color: var(--muted); background: var(--surface-3); box-shadow: none; }
+.pass[data-state='offline'] .live-chip, .pass[data-state='void'] .live-chip { color: var(--bad); background: var(--bad-soft); box-shadow: inset 0 0 0 1px rgba(255, 100, 100, 0.4); }
 .team {
   grid-area: team;
   margin: 0;
