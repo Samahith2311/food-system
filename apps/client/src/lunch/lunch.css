@@ -143,7 +143,8 @@ button, input { font: inherit; color: inherit; }
 @keyframes blink { 50% { opacity: 0.25; } }
 .pass:not([data-state='live']) .live-dot { animation: none; }
 .pass[data-state='loading'] .live-chip, .pass[data-state='refreshing'] .live-chip { color: var(--muted); background: var(--surface-3); box-shadow: none; }
-.pass[data-state='offline'] .live-chip, .pass[data-state='void'] .live-chip { color: var(--bad); background: var(--bad-soft); box-shadow: inset 0 0 0 1px rgba(255, 100, 100, 0.4); }
+.pass[data-state='offline'] .live-chip { color: var(--amber); background: var(--amber-soft); box-shadow: inset 0 0 0 1px rgba(255, 179, 71, 0.4); }
+.pass[data-state='void'] .live-chip { color: var(--bad); background: var(--bad-soft); box-shadow: inset 0 0 0 1px rgba(255, 100, 100, 0.4); }
 .team {
   grid-area: team;
   margin: 0;
@@ -229,10 +230,30 @@ button, input { font: inherit; color: inherit; }
 .qr-frame img { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
 .qr-frame.dead img { visibility: hidden; }
 .qr-cover {
-  position: absolute; inset: 0; display: none; align-items: center; justify-content: center; text-align: center;
-  padding: 10px; background: var(--bg); color: var(--amber); line-height: 1.4;
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  padding: var(--s-5);
+  text-align: center;
 }
 .qr-frame.dead .qr-cover { display: flex; }
+.cover-title { font-size: var(--fs-title); font-weight: 700; line-height: 1.15; }
+.cover-sub { max-width: 24ch; font-size: var(--fs-small); color: var(--muted); }
+.cover-sub:empty { display: none; }
+.icon { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.cover-icon { display: none; width: 44px; height: 44px; }
+/* Refreshing: the tile stays white for the split second between codes, with a quiet label. */
+.pass[data-state='refreshing'] .qr-cover { color: #33435f; }
+.pass[data-state='refreshing'] .cover-title { font-size: var(--fs-small); font-weight: 600; }
+/* Offline and pass not found: the tile becomes a dark panel, so it can never pass for a code. */
+.pass[data-state='offline'] .qr-frame, .pass[data-state='void'] .qr-frame { background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.pass[data-state='offline'] .qr-cover { color: var(--amber); }
+.pass[data-state='void'] .qr-cover { color: var(--bad); }
+.pass[data-state='offline'] .offline-icon, .pass[data-state='void'] .void-icon { display: block; }
 
 /* Stub: countdown ring and the backup code */
 .stub { display: flex; align-items: center; justify-content: center; gap: var(--s-4); }

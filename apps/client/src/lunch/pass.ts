@@ -1,7 +1,7 @@
 import qrcode from 'qrcode-generator';
 import './lunch.css';
 import { ApiError, fetchPass, type PassPayload, type PassSource } from './api';
-import { clear, el, setText } from '../ui/dom';
+import { clear, el, setText, svg } from '../ui/dom';
 
 export const CODE_WINDOW_MS = 20_000;
 const RING_R = 24;
@@ -44,6 +44,8 @@ type View = {
   frame: HTMLElement;
   img: HTMLImageElement;
   cover: HTMLElement;
+  coverTitle: HTMLElement;
+  coverSub: HTMLElement;
   ring: HTMLElement;
   bar: SVGCircleElement;
   secs: HTMLElement;
@@ -55,8 +57,8 @@ type View = {
 /** The pass is a ticket: head, team, QR tile, portions, a perforation, then the stub with ring and backup code. */
 function buildCardView(root: HTMLElement): View {
   const svgNs = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(svgNs, 'svg');
-  svg.setAttribute('viewBox', '0 0 58 58');
+  const ringSvg = document.createElementNS(svgNs, 'svg');
+  ringSvg.setAttribute('viewBox', '0 0 58 58');
   const track = document.createElementNS(svgNs, 'circle');
   const bar = document.createElementNS(svgNs, 'circle');
   for (const [node, cls] of [[track, 'track'], [bar, 'bar']] as const) {
@@ -66,13 +68,17 @@ function buildCardView(root: HTMLElement): View {
     node.setAttribute('r', String(RING_R));
   }
   bar.setAttribute('stroke-dasharray', String(RING_C));
-  svg.append(track, bar);
+  ringSvg.append(track, bar);
 
   const secs = el('span', { class: 'secs mono' }, '--');
-  const ring = el('div', { class: 'ring', 'aria-hidden': 'true' }, svg, secs);
+  const ring = el('div', { class: 'ring', 'aria-hidden': 'true' }, ringSvg, secs);
   const short = el('div', { class: 'code-value mono' }, el('span', {}, '---'), el('span', {}, '---'));
   const img = el('img', { alt: 'Lunch pass QR code', draggable: 'false' });
-  const cover = el('div', { class: 'qr-cover' }, 'Connecting');
+  const coverTitle = el('div', { class: 'cover-title' }, 'Connecting');
+  const coverSub = el('div', { class: 'cover-sub' }, '');
+  const offlineIcon = svg('0 0 24 24', [['path', { d: 'M2.5 8.8a14 14 0 0 1 19 0M5.8 12.3a9 9 0 0 1 12.4 0M9.2 15.7a4 4 0 0 1 5.6 0' }], ['path', { d: 'M3 3l18 18' }]], 'icon cover-icon offline-icon');
+  const voidIcon = svg('0 0 24 24', [['circle', { cx: 12, cy: 12, r: 9 }], ['path', { d: 'M8.5 8.5l7 7M15.5 8.5l-7 7' }]], 'icon cover-icon void-icon');
+  const cover = el('div', { class: 'qr-cover' }, offlineIcon, voidIcon, coverTitle, coverSub);
   const frame = el('div', { class: 'qr-frame dead' }, img, cover);
   const team = el('h1', { class: 'team' }, '');
   const pips = el('div', { class: 'pips', 'aria-hidden': 'true' });
@@ -94,7 +100,7 @@ function buildCardView(root: HTMLElement): View {
   const pass = el('main', { class: 'pass' }, card);
   clear(root);
   root.append(pass);
-  return { root: pass, team, pips, left, frame, img, cover, ring, bar, secs, short, status, chip };
+  return { root: pass, team, pips, left, frame, img, cover, coverTitle, coverSub, ring, bar, secs, short, status, chip };
 }
 
 /** Used portions are punched holes. A portion used while the page is open gets the punch animation. */
@@ -139,10 +145,10 @@ function renderRing(view: View, msLeft: number, live: boolean): void {
   setText(view.secs, live ? String(Math.max(0, Math.ceil(msLeft / 1000))) : '--');
 }
 
-function coverText(st: PassState): string {
-  if (st.notFound) return 'Pass not found\nAsk the desk';
-  if (!st.pass) return st.online ? 'Connecting' : 'Offline\nReconnecting';
-  return st.online ? 'Refreshing' : 'Offline\nReconnecting';
+function coverText(st: PassState): { title: string; sub: string } {
+  if (st.notFound) return { title: 'Pass not found', sub: 'This link was replaced. Ask the lunch desk for the new one.' };
+  if (!st.pass) return st.online ? { title: 'Connecting', sub: '' } : { title: 'Offline', sub: 'Reconnecting…' };
+  return st.online ? { title: 'Refreshing', sub: '' } : { title: 'Offline', sub: 'Reconnecting. A new code shows as soon as you are back online.' };
 }
 
 type ViewState = 'loading' | 'live' | 'refreshing' | 'offline' | 'void';
@@ -168,15 +174,16 @@ function render(view: View, st: PassState): void {
     const left = Math.max(0, st.pass.portions - st.pass.used);
     setText(view.left, `${left} of ${st.pass.portions} left`);
     view.left.classList.toggle('none', left === 0);
-    renderCode(view.short, live ? st.pass.shortCode : '');
     if (view.img.dataset.code !== st.pass.code) {
       view.img.dataset.code = st.pass.code;
       view.img.src = qrDataUrl(st.pass.code);
     }
   }
+  renderCode(view.short, live && st.pass ? st.pass.shortCode : '');
   view.frame.classList.toggle('dead', !live);
-  view.cover.style.whiteSpace = 'pre-line';
-  setText(view.cover, live ? '' : coverText(st));
+  const cover = live ? { title: '', sub: '' } : coverText(st);
+  setText(view.coverTitle, cover.title);
+  setText(view.coverSub, cover.sub);
   renderRing(view, st.pass ? st.pass.validUntil - serverNow(st) : 0, live);
   view.status.classList.toggle('offline', !st.online);
   setText(view.status, st.online ? (live ? 'Code changes every 20 s' : '') : 'Offline, reconnecting');
