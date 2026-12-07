@@ -15,7 +15,7 @@ export function mountAdmin(root: HTMLElement): void {
   const email = el('input', { id: 'admin-email', type: 'email', autocomplete: 'username', autocapitalize: 'off', spellcheck: 'false' });
   const password = el('input', { id: 'admin-password', type: 'password', autocomplete: 'current-password' });
   const token = el('input', { id: 'admin-token', type: 'password', autocomplete: 'off', spellcheck: 'false' });
-  const error = el('div', { class: 'msg', role: 'alert' });
+  const error = el('div', { class: 'error', role: 'alert' });
   const button = el('button', { class: 'btn', type: 'submit' }, 'Open admin');
   const personal = el(
     'div',
@@ -33,7 +33,7 @@ export function mountAdmin(root: HTMLElement): void {
     toggle.textContent = useToken ? 'Use email and password' : 'Use the admin token instead';
     error.textContent = '';
   });
-  const form = el('form', { class: 'form admin-login' }, el('span', { class: 'micro' }, 'For organisers'), el('h1', {}, 'Admin'), personal, shared, error, button, toggle);
+  const form = el('form', { class: 'form admin-login' }, el('div', { class: 'desk-strip' }, 'For organisers'), el('h1', {}, 'Lunch desk'), personal, shared, error, button, toggle);
   form.addEventListener('submit', async (ev) => {
     ev.preventDefault();
     error.textContent = '';
