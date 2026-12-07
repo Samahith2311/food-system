@@ -313,3 +313,20 @@ function failFor(ctx: LunchCtx, reason: 'expired' | 'bad_code', teamId: number |
   logScan(ctx.db, { teamId: known ? teamId! : null, at: now, kind, count, scanner, ok: false, reason });
   return { ok: false, reason, lastScanAt: known ? lastScanAt(ctx.db, teamId!) : null };
 }
+
+function mountRedeemRoute(router: Router, ctx: LunchCtx): void {
+  lunchRoute(router, 'post', '/api/lunch/redeem', scannerGuard(ctx.cfg), (req, res) => {
+    noStore(res);
+    const count = parseCount(req.body?.count);
+    if (count === null) {
+      res.status(400).json({ ok: false, reason: 'bad_request' });
+      return;
+    }
+    const scanner = parseScanner(req.body?.scanner);
+    ensurePasses(ctx.db, ctx.cfg.lunchPortions, ctx.now());
+    const verdict = verifyCode(ctx.cfg.lunchSecret, String(req.body?.code ?? ''), ctx.now());
+    if (!verdict.ok) return failFor(ctx, verdict.reason, verdict.teamId, scanner, 'scan', count);
+    if (!getTeamById(ctx.db, verdict.teamId)) return failFor(ctx, 'bad_code', undefined, scanner, 'scan', count);
+    return takePortions(ctx, verdict.teamId, count, scanner, 'scan');
+  });
+}
