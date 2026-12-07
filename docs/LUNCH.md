@@ -25,9 +25,10 @@ Lunch coupons live on the team leader's phone. A volunteer scans the leader's ph
 | --- | --- |
 | `LUNCH_SECRET` | Signs the QR codes. At least 16 characters, never an example value. |
 | `LUNCH_SCANNER_TOKEN` | The volunteer PIN, typed on the scanner page. At least 8 characters. |
-| `LUNCH_PORTIONS` | Default portions per team (default 4). Admin can change it per team. |
 | `PUBLIC_URL` | The HTTPS base URL used to build the links (the Funnel link). |
 | `ADMIN_TOKEN` | Existing admin guard. |
+
+**Portions are not a setting.** Every team gets exactly 4 portions. The number is fixed in the code (`PORTIONS_PER_TEAM` in `apps/server/src/config.ts`), there is no `.env` key for it and no admin editor, and nobody can top a team up. A `LUNCH_PORTIONS` line left in an older `.env` is ignored, and when the server starts it puts any team that an older build had changed back to 4 (never below what that team already ate).
 
 If `LUNCH_SECRET` or `LUNCH_SCANNER_TOKEN` is missing, too short or still an example value, the lunch routes refuse to start: they answer 503 `lunch_disabled` and the server log says why. The game is not affected.
 
