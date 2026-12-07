@@ -1,7 +1,7 @@
 // Live Pass lunch coupons. Everything lunch related lives in lunch*.ts files so a lunch
 // problem can never touch the game rooms: every route catches and logs its own errors.
 import { randomBytes } from 'node:crypto';
-import type { Express, Request, Response, Router } from 'express';
+import type { Express, NextFunction, Request, RequestHandler, Response, Router } from 'express';
 import express from 'express';
 import type { Db } from './base';
 import { adminGuard, route, safeEqual, type Sessions } from './http';
@@ -178,9 +178,9 @@ function lunchRoute(
   router: Router,
   method: 'get' | 'post' | 'put',
   path: string,
-  ...handlers: Array<(req: Request, res: Response) => unknown>
+  ...handlers: Array<RequestHandler | ((req: Request, res: Response) => unknown)>
 ): void {
-  route(router, method, path, ...(handlers as never[]));
+  route(router, method, path, ...handlers);
 }
 
 function mountPassRoutes(router: Router, ctx: LunchCtx, limiter: RateLimiter): void {
