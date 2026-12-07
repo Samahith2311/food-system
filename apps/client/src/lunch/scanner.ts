@@ -188,3 +188,51 @@ function showScanner(root: HTMLElement, session: Session): void {
       busy = false;
     }
   };
+
+  /** Same QR read again within 3 s is ignored; holding the phone there keeps extending the ignore. */
+  const onRaw = (text: string) => {
+    const now = performance.now();
+    if (text === lastRaw.text && now - lastRaw.at < REPEAT_IGNORE_MS) {
+      lastRaw.at = now;
+      return;
+    }
+    if (busy) return;
+    lastRaw = { text, at: now };
+    void run(() => redeem(session.pin, text, stepper.get(), session.scanner));
+  };
+
+  undo.addEventListener('click', async () => {
+    if (!last || busy) return;
+    busy = true;
+    const target = last;
+    try {
+      const { data } = await undoScan(session.pin, target.scanId, session.scanner);
+      if (data.ok) {
+        last = null;
+        undo.disabled = true;
+        await result.api.show('info', 'Undone', `${target.teamName} · ${data.left ?? 0} left`);
+      } else {
+        await result.api.show('bad', 'Cannot undo', data.reason === 'already_undone' ? 'Already undone' : 'Try again');
+      }
+    } catch {
+      await result.api.show('bad', 'Network error', 'Try again');
+    } finally {
+      busy = false;
+    }
+  });
+
+  const camera = buildCameraPanel(onRaw);
+  window.addEventListener('pagehide', () => camera.stop());
+  clear(root);
+  root.append(
+    el(
+      'div',
+      { class: 'scan' },
+      el('div', { class: 'scan-head' }, el('span', {}, 'Lunch scanner'), el('span', {}, session.scanner)),
+      camera.node,
+      el('div', { class: 'controls' }, stepper.node, undo),
+      buildManualPanel(session, stepper.get, run),
+    ),
+    result.node,
+  );
+}
