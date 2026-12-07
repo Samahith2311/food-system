@@ -15,3 +15,19 @@ export function windowOf(nowMs: number): number {
 export function windowEndMs(nowMs: number): number {
   return (windowOf(nowMs) + 1) * WINDOW_MS;
 }
+
+export function base32(buf: Buffer): string {
+  let bits = 0;
+  let value = 0;
+  let out = '';
+  for (const byte of buf) {
+    value = (value << 8) | byte;
+    bits += 8;
+    while (bits >= 5) {
+      out += B32[(value >>> (bits - 5)) & 31];
+      bits -= 5;
+    }
+  }
+  if (bits > 0) out += B32[(value << (5 - bits)) & 31];
+  return out;
+}
