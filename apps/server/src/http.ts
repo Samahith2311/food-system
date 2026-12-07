@@ -35,11 +35,21 @@ export function route(router: Router, method: Method, path: string, ...handlers:
   });
 }
 
+/** Session tokens handed out by the personal admin login (memory only, gone after a restart). */
+const adminSessions = new Set<string>();
+
+export function addAdminSession(): string {
+  const token = randomBytes(24).toString('base64url');
+  adminSessions.add(token);
+  return token;
+}
+
 export function adminGuard(adminToken: string): RequestHandler {
   return (req: Request, res: Response, next: NextFunction) => {
     const header = req.header('authorization') || '';
     const given = header.startsWith('Bearer ') ? header.slice(7) : req.header('x-admin-token') || '';
-    if (!adminToken || !safeEqual(given, adminToken)) {
+    const okToken = !!adminToken && safeEqual(given, adminToken);
+    if (!okToken && !adminSessions.has(given)) {
       res.status(401).json({ error: 'unauthorized' });
       return;
     }
