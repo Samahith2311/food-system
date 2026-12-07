@@ -1,0 +1,12 @@
+.lunch-admin { font-family: var(--font-pixel); font-weight: 700; max-width: 980px; margin: 0 auto; padding: 18px; }
+.lunch-admin h2 { color: var(--accent); text-transform: uppercase; margin: 0 0 8px; }
+.lunch-admin .totals { color: var(--amber); margin-bottom: 12px; }
+.lunch-admin .bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.lunch-admin table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.lunch-admin th, .lunch-admin td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #1b2a4a; }
+.lunch-admin th { color: var(--dim); text-transform: uppercase; font-size: 11px; }
+.lunch-admin .manual { color: var(--amber); }
+.lunch-admin .fail { color: var(--bad); }
+.lunch-admin input[type='number'] { width: 64px; font: inherit; padding: 4px; background: #0d1630; color: var(--text); border: 2px solid var(--accent); }
+.lunch-admin button { font: inherit; padding: 6px 10px; background: transparent; color: var(--accent); border: 2px solid var(--accent); cursor: pointer; }
+.lunch-admin .msg { min-height: 1.4em; color: var(--dim); margin: 6px 0; }
