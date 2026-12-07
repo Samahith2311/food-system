@@ -36,3 +36,9 @@ test('changing the team id or using another secret fails', () => {
   expect(verifyCode(SECRET, parts.join('.'), T0)).toMatchObject({ ok: false, reason: 'bad_code' });
   expect(verifyCode('another-secret-0123456789abcdef', code, T0)).toMatchObject({ ok: false, reason: 'bad_code' });
 });
+
+test('malformed strings are bad codes and never throw', () => {
+  const bad = ['', 'v1', 'v1.1.2', 'v2.1.2.AAAAAAAAAAAAAAAA', 'v1.x.2.AAAAAAAAAAAAAAAA', 'v1.1.2.short', 'v1.1.2.aaaaaaaaaaaaaaaa', 'a.b.c.d.e', ' '.repeat(100)];
+  for (const s of bad) expect(verifyCode(SECRET, s, T0)).toMatchObject({ ok: false, reason: 'bad_code' });
+  expect(verifyCode(SECRET, undefined as unknown as string, T0)).toMatchObject({ ok: false });
+});
