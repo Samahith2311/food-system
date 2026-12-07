@@ -1,0 +1,19 @@
+/* Live Pass: MOTHER ration card in the game palette */
+:root {
+  --bg: #0a1020;
+  --text: #f4faff;
+  --accent: #4fc3ff;
+  --amber: #ffb347;
+  --ok: #3ddc84;
+  --bad: #ff5d5d;
+  --dim: #6f86a8;
+  --font-pixel: 'GamePixel', ui-monospace, 'Courier New', monospace;
+}
+@font-face {
+  font-family: 'GamePixel';
+  src: url('/fonts/pixel.woff2') format('woff2');
+  font-display: swap;
+}
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); }
+body { font-family: var(--font-pixel); font-weight: 700; letter-spacing: 0.04em; -webkit-text-size-adjust: 100%; }
+* { box-sizing: border-box; }
