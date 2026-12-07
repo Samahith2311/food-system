@@ -7,6 +7,5 @@
 .lunch-admin th { color: var(--dim); text-transform: uppercase; font-size: 11px; }
 .lunch-admin .manual { color: var(--amber); }
 .lunch-admin .fail { color: var(--bad); }
-.lunch-admin input[type='number'] { width: 64px; font: inherit; padding: 4px; background: #0d1630; color: var(--text); border: 2px solid var(--accent); }
 .lunch-admin button { font: inherit; padding: 6px 10px; background: transparent; color: var(--accent); border: 2px solid var(--accent); cursor: pointer; }
 .lunch-admin .msg { min-height: 1.4em; color: var(--dim); margin: 6px 0; }
