@@ -102,6 +102,37 @@
 .scan-head .icon { width: 18px; height: 18px; color: var(--live); }
 .scan-who { max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+/* Stepper: 1 to 20 portions per scan, back to 1 after each good scan. Big ink buttons for a gloved thumb. */
+.dock-row { display: flex; gap: var(--s-3); align-items: stretch; }
+.stepper {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) 64px;
+  align-items: center;
+  gap: var(--s-1);
+  padding: var(--s-1);
+  background: var(--plate-2);
+  border-radius: var(--r-lg);
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+.stepper button {
+  height: 64px;
+  display: grid;
+  place-items: center;
+  background: var(--ink);
+  color: var(--plate);
+  border: 0;
+  border-radius: var(--r-md);
+  cursor: pointer;
+  transition: transform var(--t-fast) var(--ease), opacity var(--t-fast) var(--ease);
+}
+.stepper button:active { transform: scale(0.94); }
+.stepper button:disabled { opacity: 0.2; cursor: default; transform: none; }
+.stepper .icon { width: 28px; height: 28px; stroke-width: 3; }
+.stepper-mid { text-align: center; }
+.stepper .n { font-family: var(--font-display); font-variant-numeric: tabular-nums; font-size: clamp(2.25rem, 1.75rem + 3vw, 3rem); font-weight: 600; line-height: 1; }
+.stepper .cap { font-size: var(--fs-micro); font-weight: 500; color: var(--ink-3); }
+
 /* Result: full screen for 1.5 s. Dark text on a bright field for sunlight; colour, icon and words together. */
 .result {
   position: fixed;
