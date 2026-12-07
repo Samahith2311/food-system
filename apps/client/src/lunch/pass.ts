@@ -106,3 +106,29 @@ function renderRing(view: View, msLeft: number, live: boolean): void {
   view.ring.classList.toggle('low', live && msLeft < 5000);
   setText(view.secs, live ? String(Math.max(0, Math.ceil(msLeft / 1000))) : '--');
 }
+
+function coverText(st: PassState): string {
+  if (st.notFound) return 'Pass not found\nAsk the desk';
+  if (!st.pass) return st.online ? 'Connecting' : 'Offline\nReconnecting';
+  return st.online ? 'Refreshing' : 'Offline\nReconnecting';
+}
+
+function render(view: View, st: PassState): void {
+  const live = isLive(st);
+  if (st.pass) {
+    setText(view.team, st.pass.teamName);
+    renderPips(view, st.pass.portions, st.pass.used);
+    setText(view.left, `${Math.max(0, st.pass.portions - st.pass.used)} left`);
+    setText(view.short, live ? st.pass.shortCode : '------');
+    if (view.img.dataset.code !== st.pass.code) {
+      view.img.dataset.code = st.pass.code;
+      view.img.src = qrDataUrl(st.pass.code);
+    }
+  }
+  view.frame.classList.toggle('dead', !live);
+  view.cover.style.whiteSpace = 'pre-line';
+  setText(view.cover, live ? '' : coverText(st));
+  renderRing(view, st.pass ? st.pass.validUntil - serverNow(st) : 0, live);
+  view.status.classList.toggle('offline', !st.online);
+  setText(view.status, st.online ? (live ? 'Code changes every 20 s' : '') : 'Offline, reconnecting');
+}
