@@ -74,6 +74,9 @@
   --t-med: 220ms;
   --t-slow: 300ms;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-tick: 200ms; /* matches the pass render interval, so the countdown drains smoothly */
+  --t-blink: 1.2s;
+  --t-pulse: 1.1s;
   /* type */
   --font-display: 'DIN Alternate', 'Bahnschrift', 'DIN Condensed', 'Avenir Next Condensed', 'Roboto Condensed', 'Arial Narrow', system-ui, sans-serif;
   --font-text: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
@@ -158,7 +161,7 @@ button, input { font: inherit; color: inherit; }
   color: var(--on-live);
 }
 .live-chip { display: inline-flex; align-items: center; gap: var(--s-2); font-family: var(--font-display); font-size: var(--fs-lead); font-weight: 600; line-height: 1; }
-.live-dot { width: 12px; height: 12px; border-radius: 50%; background: currentColor; animation: blink 1.2s steps(2, jump-none) infinite; }
+.live-dot { width: 12px; height: 12px; border-radius: 50%; background: currentColor; animation: blink var(--t-blink) steps(2, jump-none) infinite; }
 @keyframes blink { 50% { opacity: 0.2; } }
 .pass:not([data-state='live']) .live-dot { animation: none; opacity: 0.45; }
 .clock { font-size: var(--fs-small); font-weight: 600; }
@@ -229,7 +232,7 @@ button, input { font: inherit; color: inherit; }
 /* Countdown: an ink bar under the QR that drains with the 20 s window (scaleX only), amber in the last 5 s. */
 .timer { display: flex; align-items: center; gap: var(--s-3); }
 .timer-track { flex: 1; height: 8px; overflow: hidden; border-radius: var(--r-pill); background: var(--plate-3); }
-.timer-fill { height: 100%; background: var(--ink); border-radius: inherit; transform-origin: left center; transform: scaleX(0); transition: transform 200ms linear; }
+.timer-fill { height: 100%; background: var(--ink); border-radius: inherit; transform-origin: left center; transform: scaleX(0); transition: transform var(--t-tick) linear; }
 .timer.low .timer-fill { background: var(--warn); }
 .pass:not([data-state='live']) .timer-fill { opacity: 0; transition: none; }
 .secs { min-width: 4ch; text-align: right; font-size: var(--fs-small); font-weight: 600; }
@@ -287,7 +290,7 @@ button, input { font: inherit; color: inherit; }
 .pass[data-state='loading'] .plates::before {
   background: var(--plate-3);
   box-shadow: none;
-  animation: skeleton 1.1s ease-in-out infinite alternate;
+  animation: skeleton var(--t-pulse) var(--ease) infinite alternate;
 }
 .pass[data-state='loading'] .team { width: 70%; height: 1.05em; border-radius: var(--r-sm); }
 .pass[data-state='loading'] .plates::before { content: ''; width: 152px; height: 32px; border-radius: var(--r-sm); }
