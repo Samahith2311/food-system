@@ -77,3 +77,23 @@ function buildStepper(): { node: HTMLElement; get(): number; reset(): void } {
   const node = el('div', { class: 'stepper' }, minus, el('div', {}, num, el('div', { class: 'cap' }, 'portions')), plus);
   return { node, get: () => n, reset: () => set(1) };
 }
+
+/** Camera preview with the reticle. A blocked or missing camera shows a clear message instead. */
+function buildCameraPanel(onRaw: (text: string) => void): { node: HTMLElement; stop(): void } {
+  const video = el('video', { playsinline: true, muted: true, autoplay: true });
+  const note = el('div', { class: 'cam-note' }, 'Starting camera');
+  const viewport = el('div', { class: 'viewport' }, video, el('div', { class: 'reticle' }), note);
+  let stopper: { stop(): void } | null = null;
+  startCamera(video, onRaw)
+    .then((s) => {
+      stopper = s;
+      note.remove();
+    })
+    .catch((err) => {
+      const kind = err instanceof CameraProblem ? err.kind : 'failed';
+      note.textContent = cameraProblemText(kind);
+      video.remove();
+      viewport.querySelector('.reticle')?.remove();
+    });
+  return { node: viewport, stop: () => stopper?.stop() };
+}
