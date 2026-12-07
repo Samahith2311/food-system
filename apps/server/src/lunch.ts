@@ -101,3 +101,21 @@ export function lastScanAt(db: Db, teamId: number): number | null {
     .get(teamId) as { at: number | null };
   return row.at ?? null;
 }
+
+export type ScanLog = {
+  teamId: number | null;
+  at: number;
+  kind: 'scan' | 'manual' | 'undo';
+  count: number;
+  scanner: string;
+  ok: boolean;
+  reason?: string | null;
+};
+
+/** Every redeem attempt, good or bad, is logged. Returns the new scan id. */
+export function logScan(db: Db, s: ScanLog): number {
+  const r = db
+    .prepare(`INSERT INTO lunch_scans (team_id, at, kind, count, scanner, ok, reason) VALUES (?, ?, ?, ?, ?, ?, ?)`)
+    .run(s.teamId, s.at, s.kind, s.count, s.scanner, s.ok ? 1 : 0, s.reason ?? null);
+  return Number(r.lastInsertRowid);
+}
