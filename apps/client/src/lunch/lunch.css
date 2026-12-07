@@ -165,6 +165,27 @@ button, input { font: inherit; color: inherit; }
 .backup { grid-area: backup; }
 .status { grid-area: status; }
 
+/* Live strip: a signal-yellow band across the top of the plate. Grey while connecting, amber offline, red when void. */
+.strip {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 44px;
+  margin-inline: calc(-1 * var(--plate-pad));
+  padding: var(--s-2) var(--plate-pad);
+  background: var(--live);
+  color: var(--on-live);
+}
+.live-chip { display: inline-flex; align-items: center; gap: var(--s-2); font-family: var(--font-display); font-size: var(--fs-lead); font-weight: 600; line-height: 1; }
+.live-dot { width: 12px; height: 12px; border-radius: 50%; background: currentColor; animation: blink 1.2s steps(2, jump-none) infinite; }
+@keyframes blink { 50% { opacity: 0.2; } }
+.pass:not([data-state='live']) .live-dot { animation: none; opacity: 0.45; }
+.clock { font-size: var(--fs-small); font-weight: 600; }
+.strip-label { margin-left: auto; font-size: var(--fs-micro); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pass[data-state='loading'] .strip, .pass[data-state='refreshing'] .strip { background: var(--plate-3); color: var(--ink); }
+.pass[data-state='offline'] .strip { background: var(--warn); color: var(--on-warn); }
+.pass[data-state='void'] .strip { background: var(--bad); color: var(--on-bad); }
+
 .center-note { min-height: 100dvh; display: flex; align-items: center; justify-content: center; text-align: center; padding: var(--s-5); color: var(--amber); }
 
 /* Forms and buttons shared by the three login screens */
