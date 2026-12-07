@@ -430,3 +430,19 @@ function mountUndoRoute(router: Router, ctx: LunchCtx): void {
     return undoScan(ctx, scanId, parseScanner(req.body?.scanner));
   });
 }
+
+/** Scanner helper: search team names for the manual path (also used to check the PIN). */
+function mountSearchRoute(router: Router, ctx: LunchCtx): void {
+  lunchRoute(router, 'get', '/api/lunch/search', scannerGuard(ctx.cfg), (req, res) => {
+    noStore(res);
+    ensurePasses(ctx.db, ctx.cfg.lunchPortions, ctx.now());
+    const matches = findTeamsByQuery(ctx.db, String(req.query.q ?? ''));
+    return {
+      ok: true,
+      teams: matches.map((m) => {
+        const p = getPassByTeam(ctx.db, m.id);
+        return { name: m.name, left: p ? Math.max(0, p.portions - p.used) : 0 };
+      }),
+    };
+  });
+}
