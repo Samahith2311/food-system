@@ -24,7 +24,7 @@ function intEnv(value: string | undefined, fallback: number): number {
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   return {
     port: intEnv(env.PORT, 3000),
-    dbPath: env.DB_PATH || 'data/event.db',
+    dbPath: env.DB_PATH === ':memory:' ? ':memory:' : resolve(ROOT_DIR, env.DB_PATH || 'data/event.db'),
     publicUrl: (env.PUBLIC_URL || 'http://localhost:3000').replace(/\/+$/, ''),
     adminToken: env.ADMIN_TOKEN || '',
     lunchSecret: env.LUNCH_SECRET || '',
