@@ -36,3 +36,20 @@ export function initLunchSchema(db: Db): void {
     );
   `);
 }
+
+export function initLunchScansSchema(db: Db): void {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS lunch_scans (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      team_id INTEGER,
+      at INTEGER NOT NULL,
+      kind TEXT NOT NULL CHECK (kind IN ('scan','manual','undo')),
+      count INTEGER NOT NULL DEFAULT 0,
+      scanner TEXT NOT NULL DEFAULT '',
+      ok INTEGER NOT NULL DEFAULT 0,
+      reason TEXT,
+      undone_by INTEGER
+    );
+    CREATE INDEX IF NOT EXISTS lunch_scans_team_at ON lunch_scans (team_id, at);
+  `);
+}
