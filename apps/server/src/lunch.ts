@@ -228,3 +228,16 @@ function mountMeRoute(router: Router, ctx: LunchCtx, limiter: RateLimiter): void
     return buildPassPayload(ctx.cfg, pass, now);
   });
 }
+
+/** Volunteer PIN in the x-scanner-token header (LUNCH_SCANNER_TOKEN). */
+function scannerGuard(cfg: Config): RequestHandler {
+  return (req: Request, res: Response, next: NextFunction) => {
+    const given = req.header('x-scanner-token') || '';
+    if (!safeEqual(given, cfg.lunchScannerToken)) {
+      console.warn('[lunch] scanner request with a bad PIN');
+      res.status(401).json({ ok: false, reason: 'bad_pin' });
+      return;
+    }
+    next();
+  };
+}
