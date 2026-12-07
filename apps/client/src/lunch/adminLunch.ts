@@ -38,6 +38,29 @@ function fmtTime(ms: number | null): string {
   return ms ? new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '-';
 }
 
+/** "just now", "3 min ago", "2 h ago". Display only, from this computer's clock. */
+function relTime(ms: number, now = Date.now()): string {
+  const sec = Math.max(0, Math.round((now - ms) / 1000));
+  if (sec < 45) return 'just now';
+  const min = Math.round(sec / 60);
+  if (min < 60) return `${min} min ago`;
+  const h = Math.floor(min / 60);
+  return h < 24 ? `${h} h ago` : fmtTime(ms);
+}
+
+/** Relative time with the exact time in the title; refreshed by the ticker in renderLunchAdmin. */
+function timeCell(ms: number | null): HTMLElement {
+  if (!ms) return el('span', { class: 'none' }, 'Not yet');
+  return el('time', { datetime: new Date(ms).toISOString(), title: new Date(ms).toLocaleString(), 'data-at': String(ms) }, relTime(ms));
+}
+
+/** Four segments plus "2 / 4". Portions are fixed per team; this only shows them. */
+function portionCell(used: number, portions: number): HTMLElement {
+  const segs = el('span', { class: 'segs', 'aria-hidden': 'true' });
+  for (let i = 0; i < portions; i++) segs.append(el('span', { class: i < used ? 'seg on' : 'seg' }));
+  return el('span', { class: used >= portions ? 'portion-cell full' : 'portion-cell' }, segs, el('span', { class: 'mono' }, `${used} / ${portions}`));
+}
+
 async function downloadCsv(token: string, path: string, filename: string): Promise<void> {
   const res = await adminFetch(token, path);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -49,21 +72,21 @@ async function downloadCsv(token: string, path: string, filename: string): Promi
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 
-function teamRow(token: string, t: TeamRow, msg: HTMLElement): HTMLElement {
-  const relink = el('button', { type: 'button' }, 'New link');
+function teamRow(token: string, t: TeamRow, say: Say): HTMLElement {
+  const relink = el('button', { class: 'btn-sm relink', type: 'button' }, 'New link');
   relink.addEventListener('click', async () => {
     if (!window.confirm(`Make a new link for ${t.teamName}? The old link stops working.`)) return;
     const res = await adminFetch(token, `/api/admin/lunch/${encodeURIComponent(t.teamKey)}/relink`, { method: 'POST', body: '{}' });
-    msg.textContent = res.ok ? `${t.teamName}: new link made, download links.csv again` : 'Could not relink';
+    say(res.ok ? `${t.teamName}: new link made, download links.csv again` : 'Could not relink', res.ok ? 'ok' : 'error');
   });
   return el(
     'tr',
     {},
-    el('td', {}, t.teamName),
-    el('td', {}, `${t.used} / ${t.portions}`),
-    el('td', {}, fmtTime(t.lastScanAt)),
-    el('td', { class: t.manualScans ? 'manual' : '' }, t.manualScans ? `${t.scans} (${t.manualScans} manual)` : String(t.scans)),
-    el('td', {}, relink),
+    el('td', { class: 'team-cell', 'data-label': 'Team' }, t.teamName),
+    el('td', { 'data-label': 'Used' }, portionCell(t.used, t.portions)),
+    el('td', { 'data-label': 'Last scan' }, timeCell(t.lastScanAt)),
+    el('td', { class: t.manualScans ? 'num manual' : 'num', 'data-label': 'Scans' }, t.manualScans ? `${t.scans} (${t.manualScans} manual)` : String(t.scans)),
+    el('td', { class: 'actions' }, relink),
   );
 }
 
@@ -135,15 +158,20 @@ export function renderLunchAdmin(container: HTMLElement, token: string): void {
     clear(tools);
     tools.append(refresh, links, scans);
     const rows = el('tbody');
-    for (const t of data.teams) rows.append(teamRow(token, t, msg));
-    const head = el('tr', {}, ...['Team', 'Used', 'Last scan', 'Scans', ''].map((h) => el('th', {}, h)));
+    for (const t of data.teams) rows.append(teamRow(token, t, say));
+    const head = el('tr', {}, ...['Team', 'Used', 'Last scan', 'Scans', ''].map((h) => el('th', { scope: 'col' }, h)));
     clear(body);
     body.append(
       el('div', { class: 'stats' }, statCard('Portions eaten', data.totals.eaten, data.totals.portions), statCard('Teams that have eaten', data.totals.teamsEaten, data.totals.teams)),
-      el('table', {}, el('thead', {}, head), rows),
+      el('h3', {}, 'Teams'),
+      el('div', { class: 'table-wrap' }, el('table', { class: 'teams' }, el('thead', {}, head), rows)),
       el('h3', {}, 'Recent scans'),
       recentTable(data.recent),
     );
   }
+  const ticker = window.setInterval(() => {
+    if (!container.isConnected) return window.clearInterval(ticker);
+    for (const t of container.querySelectorAll<HTMLElement>('time[data-at]')) t.textContent = relTime(Number(t.dataset.at));
+  }, 30_000);
   void load();
 }

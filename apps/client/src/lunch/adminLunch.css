@@ -37,8 +37,40 @@
 .meter-fill { height: 100%; background: var(--ok); transform-origin: left center; }
 .stat-pct { font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--muted); }
 
-.lunch-admin table { width: 100%; border-collapse: collapse; font-size: 14px; }
-.lunch-admin th, .lunch-admin td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #1b2a4a; }
-.lunch-admin th { color: var(--dim); text-transform: uppercase; font-size: 11px; }
+/* Team table: sticky header, segments, relative times */
+.table-wrap { border-radius: var(--r-md); background: var(--surface-1); box-shadow: inset 0 0 0 1px var(--line); }
+.teams { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--fs-small); }
+.teams th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: var(--s-3) var(--s-4);
+  text-align: left;
+  background: var(--surface-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line-strong);
+}
+.teams th:first-child { border-top-left-radius: var(--r-md); }
+.teams th:last-child { border-top-right-radius: var(--r-md); }
+.teams td { padding: var(--s-2) var(--s-4); min-height: 52px; height: 52px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.teams tr:last-child td { border-bottom: 0; }
+.team-cell { font-weight: 650; font-size: var(--fs-body); overflow-wrap: anywhere; }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 .lunch-admin .manual { color: var(--amber); }
 .lunch-admin .fail { color: var(--bad); }
+.none { color: var(--dim); }
+.actions { text-align: right; width: 1%; white-space: nowrap; }
+.portion-cell { display: inline-flex; align-items: center; gap: var(--s-3); white-space: nowrap; }
+.segs { display: inline-grid; grid-template-columns: repeat(4, 18px); gap: 3px; }
+.seg { height: 10px; border-radius: 3px; background: var(--surface-3); }
+.seg.on { background: var(--ok); }
+.portion-cell.full .mono { color: var(--muted); }
+
+/* Recent scans (table until the feed replaces it) */
+.lunch-admin table:not(.teams) { width: 100%; border-collapse: collapse; font-size: var(--fs-small); }
+.lunch-admin table:not(.teams) th, .lunch-admin table:not(.teams) td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
