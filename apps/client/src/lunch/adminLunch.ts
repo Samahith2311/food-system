@@ -25,7 +25,6 @@ type RecentScan = {
 };
 
 type Overview = {
-  defaultPortions: number;
   totals: { eaten: number; portions: number; teamsEaten: number; teams: number };
   teams: TeamRow[];
   recent: RecentScan[];
@@ -50,14 +49,7 @@ async function downloadCsv(token: string, path: string, filename: string): Promi
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 
-function teamRow(token: string, t: TeamRow, msg: HTMLElement, reload: () => void): HTMLElement {
-  const input = el('input', { type: 'number', min: '0', max: '50', value: String(t.portions) });
-  const save = el('button', { type: 'button' }, 'Set');
-  save.addEventListener('click', async () => {
-    const res = await adminFetch(token, `/api/admin/lunch/${encodeURIComponent(t.teamKey)}`, { method: 'PUT', body: JSON.stringify({ portions: Number(input.value) }) });
-    msg.textContent = res.ok ? `${t.teamName}: portions set to ${input.value}` : res.status === 409 ? 'Portions cannot be below what was already eaten' : 'Could not save';
-    if (res.ok) reload();
-  });
+function teamRow(token: string, t: TeamRow, msg: HTMLElement): HTMLElement {
   const relink = el('button', { type: 'button' }, 'New link');
   relink.addEventListener('click', async () => {
     if (!window.confirm(`Make a new link for ${t.teamName}? The old link stops working.`)) return;
@@ -71,7 +63,6 @@ function teamRow(token: string, t: TeamRow, msg: HTMLElement, reload: () => void
     el('td', {}, `${t.used} / ${t.portions}`),
     el('td', {}, fmtTime(t.lastScanAt)),
     el('td', { class: t.manualScans ? 'manual' : '' }, t.manualScans ? `${t.scans} (${t.manualScans} manual)` : String(t.scans)),
-    el('td', {}, input, ' ', save),
     el('td', {}, relink),
   );
 }
@@ -97,7 +88,7 @@ function recentTable(rows: RecentScan[]): HTMLElement {
   return el('table', {}, el('thead', {}, head), body);
 }
 
-/** Small Lunch section for the admin page: totals, per-team list, portions editor, CSV buttons. */
+/** Small Lunch section for the admin page: totals, per-team list (4 portions each, fixed), CSV buttons. */
 export function renderLunchAdmin(container: HTMLElement, token: string): void {
   const msg = el('div', { class: 'msg' });
   const body = el('div');
@@ -115,8 +106,8 @@ export function renderLunchAdmin(container: HTMLElement, token: string): void {
     const links = el('button', { type: 'button', onclick: () => downloadCsv(token, '/api/admin/lunch/links.csv', 'links.csv').catch(() => (msg.textContent = 'Download failed')) }, 'links.csv');
     const scans = el('button', { type: 'button', onclick: () => downloadCsv(token, '/api/admin/lunch/scans.csv', 'scans.csv').catch(() => (msg.textContent = 'Download failed')) }, 'scans.csv');
     const rows = el('tbody');
-    for (const t of data.teams) rows.append(teamRow(token, t, msg, () => void load()));
-    const head = el('tr', {}, ...['Team', 'Used', 'Last scan', 'Scans', 'Portions', ''].map((h) => el('th', {}, h)));
+    for (const t of data.teams) rows.append(teamRow(token, t, msg));
+    const head = el('tr', {}, ...['Team', 'Used', 'Last scan', 'Scans', ''].map((h) => el('th', {}, h)));
     clear(body);
     body.append(
       el('div', { class: 'totals' }, `Eaten ${data.totals.eaten} of ${data.totals.portions} portions · ${data.totals.teamsEaten} of ${data.totals.teams} teams have eaten`),
