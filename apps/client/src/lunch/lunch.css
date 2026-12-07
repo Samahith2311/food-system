@@ -104,6 +104,24 @@ button, input { font: inherit; color: inherit; }
 }
 .card > :not(.sweep) { position: relative; z-index: 1; }
 .card-head { grid-area: head; display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); min-height: 28px; }
+/* Liveness sweep: a soft cyan band moving down the card surface, painted under every element.
+   The QR tile is opaque and stacked above it, so the sweep never crosses or tints the code. */
+.sweep { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; border-radius: inherit; }
+.sweep::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 22%;
+  background: linear-gradient(180deg, transparent, rgba(79, 195, 255, 0.08) 70%, rgba(79, 195, 255, 0.3) 98%, transparent);
+  transform: translateY(-100%);
+  animation: sweep 5s linear infinite;
+}
+@keyframes sweep { to { transform: translateY(460%); } }
+.pass:not([data-state='live']) .sweep { display: none; }
+@media (prefers-reduced-motion: reduce) { .sweep { display: none; } }
+
 /* LIVE chip: cyan and blinking only while the code is live */
 .live-chip {
   display: inline-flex;
