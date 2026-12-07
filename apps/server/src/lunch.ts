@@ -274,3 +274,35 @@ export type RedeemFail = {
 };
 
 export type RedeemResult = RedeemOk | RedeemFail;
+
+/**
+ * Take `count` portions for a team. The check and the write are ONE statement, so two phones
+ * redeeming the last portion at the same time can never push used above portions.
+ */
+export function takePortions(
+  ctx: LunchCtx,
+  teamId: number,
+  count: number,
+  scanner: string,
+  kind: 'scan' | 'manual',
+  note?: string,
+): RedeemResult {
+  const now = ctx.now();
+  const row = ctx.db
+    .prepare(
+      `UPDATE lunch_pass SET used = used + ?, updated_at = ?
+       WHERE team_id = ? AND used + ? <= portions
+       RETURNING used, portions`,
+    )
+    .get(count, now, teamId, count) as { used: number; portions: number } | undefined;
+  const pass = getPassByTeam(ctx.db, teamId);
+  const teamName = pass?.team_name ?? '';
+  if (row) {
+    const scanId = logScan(ctx.db, { teamId, at: now, kind, count, scanner, ok: true, reason: note });
+    return { ok: true, scanId, teamName, portions: row.portions, used: row.used, left: row.portions - row.used };
+  }
+  const last = lastScanAt(ctx.db, teamId);
+  logScan(ctx.db, { teamId, at: now, kind, count, scanner, ok: false, reason: 'no_portions_left' });
+  const left = pass ? Math.max(0, pass.portions - pass.used) : 0;
+  return { ok: false, reason: 'no_portions_left', lastScanAt: last, teamName, left };
+}
