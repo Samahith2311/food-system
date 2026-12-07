@@ -53,3 +53,9 @@ export function initLunchScansSchema(db: Db): void {
     CREATE INDEX IF NOT EXISTS lunch_scans_team_at ON lunch_scans (team_id, at);
   `);
 }
+
+/** Create both lunch tables. Safe to call on every start (same SQLite file, so backups cover them). */
+export function initLunch(db: Db): void {
+  initLunchSchema(db);
+  initLunchScansSchema(db);
+}
