@@ -18,3 +18,17 @@ Lunch coupons live on the team leader's phone. A volunteer scans the leader's ph
 - Every lunch route catches and logs its own errors. Lunch never touches game rooms.
 - The tables `lunch_pass` and `lunch_scans` live in the same SQLite file, so the existing backups cover them.
 - Pass rows are created lazily for every team, including teams imported later.
+
+## Settings (.env)
+
+| Key | What it is |
+| --- | --- |
+| `LUNCH_SECRET` | Signs the QR codes. At least 16 characters, never an example value. |
+| `LUNCH_SCANNER_TOKEN` | The volunteer PIN, typed on the scanner page. At least 8 characters. |
+| `LUNCH_PORTIONS` | Default portions per team (default 4). Admin can change it per team. |
+| `PUBLIC_URL` | The HTTPS base URL used to build the links (the Funnel link). |
+| `ADMIN_TOKEN` | Existing admin guard. |
+
+If `LUNCH_SECRET` or `LUNCH_SCANNER_TOKEN` is missing, too short or still an example value, the lunch routes refuse to start: they answer 503 `lunch_disabled` and the server log says why. The game is not affected.
+
+`npm run init-event -w apps/server` creates a `.env` with random secrets if there is none. `.env.example` lists every key.
