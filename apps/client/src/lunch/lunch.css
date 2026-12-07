@@ -130,9 +130,9 @@ button, input { font: inherit; color: inherit; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
 
-/* Pass: the team leader's live ticket. Must fit 360x640 without scrolling. */
+/* Pass: the team leader's phone, held out to the volunteer. One white sign plate that fits 360x640 without scrolling. */
 .pass {
-  --card-pad: var(--s-4);
+  --plate-pad: var(--s-4);
   height: 100dvh;
   overflow: hidden;
   display: grid;
@@ -141,221 +141,29 @@ button, input { font: inherit; color: inherit; }
   padding: max(var(--s-3), env(safe-area-inset-top)) max(var(--s-3), env(safe-area-inset-right)) max(var(--s-3), env(safe-area-inset-bottom)) max(var(--s-3), env(safe-area-inset-left));
 }
 .card {
+  --card-w: min(100cqw, 440px);
   position: relative;
-  --card-w: min(100cqw, 460px);
-  width: min(100%, 460px);
+  width: min(100%, 440px);
   max-height: 100%;
   overflow: hidden;
   display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr) auto auto auto auto;
-  /* QR row: as tall as the card is wide, less when the screen is short. The card hugs its content. */
-  grid-template-rows: auto auto minmax(0, calc(var(--card-w) - 2 * var(--card-pad) - 2px)) auto auto auto auto;
-  grid-template-areas: 'head' 'team' 'qr' 'portions' 'perf' 'stub' 'status';
-  gap: var(--s-3);
-  padding: var(--card-pad);
-  background: linear-gradient(180deg, var(--surface-2), var(--surface-1) 55%);
-  border-radius: var(--r-lg);
-  box-shadow: inset 0 0 0 1px var(--line), var(--shadow-2);
+  /* QR row: as tall as the plate is wide, less when the screen is short. The plate hugs its content. */
+  grid-template-rows: auto auto minmax(0, calc(var(--card-w) - 2 * var(--plate-pad))) auto auto auto auto;
+  grid-template-areas: 'strip' 'team' 'qr' 'timer' 'portions' 'backup' 'status';
+  row-gap: var(--s-3);
+  padding: 0 var(--plate-pad) var(--plate-pad);
+  background: var(--plate);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-plate);
 }
-.card > :not(.sweep) { position: relative; z-index: 1; }
-.card-head { grid-area: head; display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); min-height: 28px; }
-/* Liveness sweep: a soft cyan band moving down the card surface, painted under every element.
-   The QR tile is opaque and stacked above it, so the sweep never crosses or tints the code. */
-.sweep { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; border-radius: inherit; }
-.sweep::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 22%;
-  background: linear-gradient(180deg, transparent, rgba(79, 195, 255, 0.08) 70%, rgba(79, 195, 255, 0.3) 98%, transparent);
-  transform: translateY(-100%);
-  animation: sweep 5s linear infinite;
-}
-@keyframes sweep { to { transform: translateY(460%); } }
-.pass:not([data-state='live']) .sweep { display: none; }
-@media (prefers-reduced-motion: reduce) { .sweep { display: none; } }
-
-/* LIVE chip: cyan and blinking only while the code is live */
-.live-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 28px;
-  padding: 0 10px;
-  border-radius: var(--r-pill);
-  font-family: var(--font-mono);
-  font-size: var(--fs-micro);
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--accent);
-  background: var(--accent-soft);
-  box-shadow: inset 0 0 0 1px rgba(79, 195, 255, 0.4);
-}
-.live-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; animation: blink 1.6s ease-in-out infinite; }
-@keyframes blink { 50% { opacity: 0.25; } }
-.pass:not([data-state='live']) .live-dot { animation: none; }
-.pass[data-state='loading'] .live-chip, .pass[data-state='refreshing'] .live-chip { color: var(--muted); background: var(--surface-3); box-shadow: none; }
-.pass[data-state='offline'] .live-chip { color: var(--amber); background: var(--amber-soft); box-shadow: inset 0 0 0 1px rgba(255, 179, 71, 0.4); }
-.pass[data-state='void'] .live-chip { color: var(--bad); background: var(--bad-soft); box-shadow: inset 0 0 0 1px rgba(255, 100, 100, 0.4); }
-.team {
-  grid-area: team;
-  margin: 0;
-  text-align: center;
-  font-size: clamp(1.25rem, 0.95rem + 2.2vw, 2rem);
-  font-weight: 750;
-  line-height: 1.12;
-  letter-spacing: -0.015em;
-  text-wrap: balance;
-  overflow-wrap: anywhere;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  overflow: hidden;
-}
-.qr-slot { grid-area: qr; min-height: 0; display: grid; place-items: center; }
+.card > * { min-width: 0; }
+.strip { grid-area: strip; }
+.team { grid-area: team; }
+.qr-slot { grid-area: qr; min-height: 0; display: grid; place-items: center; container-type: size; }
+.timer { grid-area: timer; }
 .portions { grid-area: portions; }
-/* Tear line between the ticket and its stub, with a notch cut into each edge. */
-.perf {
-  grid-area: perf;
-  height: 2px;
-  margin-inline: calc(-1 * var(--card-pad));
-  padding-inline: 22px;
-  background: repeating-linear-gradient(90deg, var(--line-strong) 0 6px, transparent 6px 12px) content-box;
-}
-.perf::before, .perf::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  width: 26px;
-  height: 26px;
-  margin-top: -13px;
-  border-radius: 50%;
-  background: var(--bg);
-  box-shadow: inset 0 0 0 1px var(--line);
-}
-.perf::before { left: -13px; }
-.perf::after { right: -13px; }
-.stub { grid-area: stub; }
+.backup { grid-area: backup; }
 .status { grid-area: status; }
-
-/* Portions: four meal tabs. A used one is punched out of the card (shape and text, never colour alone). */
-.portions { display: flex; align-items: center; justify-content: center; gap: var(--s-3); flex-wrap: wrap; }
-.pips { display: flex; gap: var(--s-2); }
-.pip {
-  position: relative;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: var(--text);
-  box-shadow: inset 0 -3px 0 rgba(10, 16, 32, 0.16);
-}
-.pip.used { background: var(--bg); box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.75), 0 0 0 1px var(--line-strong); }
-.pip.punch::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: var(--text);
-  animation: punch var(--t-slow) var(--ease) forwards;
-}
-@keyframes punch { to { transform: translateY(12px) scale(0.5); opacity: 0; } }
-.pip-text { font-family: var(--font-mono); color: var(--amber); }
-.left-label { font-size: var(--fs-body); font-weight: 650; font-variant-numeric: tabular-nums; color: var(--text); }
-.left-label.none { color: var(--amber); }
-.left-label.bump { animation: bump var(--t-slow) var(--ease); }
-@keyframes bump { from { transform: scale(1.18); } }
-
-/* The QR tile: plain white, dark modules, nothing drawn over it. Sized to the largest square the slot allows. */
-.qr-slot { container-type: size; }
-.qr-frame {
-  position: relative;
-  z-index: 2;
-  width: min(72vw, 40dvh);
-  aspect-ratio: 1 / 1;
-  padding: var(--s-1);
-  background: var(--qr-tile);
-  border-radius: var(--r-md);
-  box-shadow: var(--shadow-1);
-  overflow: hidden;
-}
-@supports (width: 1cqmin) { .qr-frame { width: min(100cqmin, 420px); } }
-.qr-frame img { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
-.qr-frame.dead img { visibility: hidden; }
-.qr-cover {
-  position: absolute;
-  inset: 0;
-  display: none;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--s-2);
-  padding: var(--s-5);
-  text-align: center;
-}
-.qr-frame.dead .qr-cover { display: flex; }
-.cover-title { font-size: var(--fs-title); font-weight: 700; line-height: 1.15; }
-.cover-sub { max-width: 24ch; font-size: var(--fs-small); color: var(--muted); }
-.cover-sub:empty { display: none; }
-.cover-icon { display: none; width: 44px; height: 44px; }
-/* Refreshing: the tile stays white for the split second between codes, with a quiet label. */
-.pass[data-state='refreshing'] .qr-cover { color: var(--ink-muted); }
-.pass[data-state='refreshing'] .cover-title { font-size: var(--fs-small); font-weight: 600; }
-/* Offline and pass not found: the tile becomes a dark panel, so it can never pass for a code. */
-.pass[data-state='offline'] .qr-frame, .pass[data-state='void'] .qr-frame { background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line-strong); }
-.pass[data-state='offline'] .qr-cover { color: var(--amber); }
-.pass[data-state='void'] .qr-cover { color: var(--bad); }
-.pass[data-state='offline'] .offline-icon, .pass[data-state='void'] .void-icon { display: block; }
-
-/* Loading: skeleton blocks where the team, QR and portions will appear */
-.pass[data-state='loading'] .team,
-.pass[data-state='loading'] .qr-frame,
-.pass[data-state='loading'] .portions::before {
-  background: var(--surface-3);
-  box-shadow: none;
-  animation: skeleton 1.1s ease-in-out infinite alternate;
-}
-.pass[data-state='loading'] .team { justify-self: center; width: 62%; height: 1.2em; border-radius: var(--r-sm); }
-.pass[data-state='loading'] .portions::before { content: ''; width: 190px; height: 26px; border-radius: var(--r-pill); }
-.pass[data-state='loading'] .qr-cover { opacity: 0; }
-@keyframes skeleton { to { opacity: 0.45; } }
-
-/* Stub: countdown ring and the backup code */
-.stub { display: flex; align-items: center; justify-content: center; gap: var(--s-4); }
-.ring { position: relative; width: 52px; height: 52px; flex: none; }
-.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-.ring .track { fill: none; stroke: var(--surface-3); stroke-width: 4; }
-.ring .bar { fill: none; stroke: var(--accent); stroke-width: 4; stroke-linecap: round; }
-.ring.low .bar { stroke: var(--amber); }
-.pass:not([data-state='live']) .ring .bar { opacity: 0; }
-.ring .secs { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: var(--fs-small); font-weight: 600; color: var(--text); }
-.ring.low .secs { color: var(--amber); }
-.code { display: flex; flex-direction: column; gap: 2px; }
-.code-value { display: flex; gap: 0.4em; font-size: clamp(1.75rem, 1.2rem + 3vw, 2.25rem); font-weight: 700; line-height: 1.05; letter-spacing: 0.1em; color: var(--text); }
-.code-value.blank { color: var(--dim); }
-
-.status { min-height: 1.45em; text-align: center; font-size: var(--fs-small); color: var(--dim); }
-.status.offline { color: var(--bad); }
-.status.ok { color: var(--ok); }
-/* Landscape phones: details on the left, the QR as big as the height allows on the right. */
-@media (orientation: landscape) and (max-height: 560px) {
-  .card {
-    --qr-size: min(calc(100dvh - max(var(--s-3), env(safe-area-inset-top)) - max(var(--s-3), env(safe-area-inset-bottom)) - 2 * var(--card-pad) - 2px), 48cqw);
-    width: min(100%, 780px);
-    grid-template-columns: minmax(0, 1fr) var(--qr-size);
-    grid-template-rows: auto auto minmax(0, 1fr) auto auto auto;
-    grid-template-areas: 'head qr' 'team qr' '. qr' 'portions qr' 'stub qr' 'status qr';
-    column-gap: var(--s-5);
-  }
-  .qr-slot { height: var(--qr-size); }
-  .perf { display: none; }
-  .team { text-align: left; }
-  .portions, .stub { justify-content: flex-start; }
-  .status { text-align: left; }
-  .pass[data-state='loading'] .team { justify-self: start; }
-}
 
 .center-note { min-height: 100dvh; display: flex; align-items: center; justify-content: center; text-align: center; padding: var(--s-5); color: var(--amber); }
 

@@ -4,8 +4,6 @@ import { ApiError, fetchPass, type PassPayload, type PassSource } from './api';
 import { clear, el, setText, svg } from '../ui/dom';
 
 export const CODE_WINDOW_MS = 20_000;
-const RING_R = 24;
-const RING_C = 2 * Math.PI * RING_R;
 
 const QR_CELL_PX = 8;
 const QR_QUIET_MODULES = 4;
@@ -39,40 +37,34 @@ function isLive(st: PassState): boolean {
 type View = {
   root: HTMLElement;
   team: HTMLElement;
-  pips: HTMLElement;
+  plates: HTMLElement;
   left: HTMLElement;
   frame: HTMLElement;
   img: HTMLImageElement;
   cover: HTMLElement;
   coverTitle: HTMLElement;
   coverSub: HTMLElement;
-  ring: HTMLElement;
-  bar: SVGCircleElement;
+  timer: HTMLElement;
+  fill: HTMLElement;
   secs: HTMLElement;
+  clock: HTMLElement;
   short: HTMLElement;
   status: HTMLElement;
   chip: HTMLElement;
 };
 
-/** The pass is a ticket: head, team, QR tile, portions, a perforation, then the stub with ring and backup code. */
+/** The pass is a sign plate: live strip with the server clock, team, QR tile, countdown bar, portions, backup code. */
 function buildCardView(root: HTMLElement): View {
-  const svgNs = 'http://www.w3.org/2000/svg';
-  const ringSvg = document.createElementNS(svgNs, 'svg');
-  ringSvg.setAttribute('viewBox', '0 0 58 58');
-  const track = document.createElementNS(svgNs, 'circle');
-  const bar = document.createElementNS(svgNs, 'circle');
-  for (const [node, cls] of [[track, 'track'], [bar, 'bar']] as const) {
-    node.setAttribute('class', cls);
-    node.setAttribute('cx', '29');
-    node.setAttribute('cy', '29');
-    node.setAttribute('r', String(RING_R));
-  }
-  bar.setAttribute('stroke-dasharray', String(RING_C));
-  ringSvg.append(track, bar);
-
-  const secs = el('span', { class: 'secs mono' }, '--');
-  const ring = el('div', { class: 'ring', 'aria-hidden': 'true' }, ringSvg, secs);
-  const short = el('div', { class: 'code-value mono' }, el('span', {}, '---'), el('span', {}, '---'));
+  const chip = el('span', { class: 'live-text' }, 'Connecting');
+  const clock = el('span', { class: 'clock mono', 'aria-hidden': 'true' }, '--:--:--');
+  const strip = el(
+    'header',
+    { class: 'strip' },
+    el('span', { class: 'live-chip' }, el('span', { class: 'live-dot', 'aria-hidden': 'true' }), chip),
+    clock,
+    el('span', { class: 'strip-label' }, 'MOTHER · Lunch pass'),
+  );
+  const team = el('h1', { class: 'team' }, '');
   const img = el('img', { alt: 'Lunch pass QR code', draggable: 'false' });
   const coverTitle = el('div', { class: 'cover-title' }, 'Connecting');
   const coverSub = el('div', { class: 'cover-sub' }, '');
@@ -80,45 +72,46 @@ function buildCardView(root: HTMLElement): View {
   const voidIcon = svg('0 0 24 24', [['circle', { cx: 12, cy: 12, r: 9 }], ['path', { d: 'M8.5 8.5l7 7M15.5 8.5l-7 7' }]], 'icon cover-icon void-icon');
   const cover = el('div', { class: 'qr-cover' }, offlineIcon, voidIcon, coverTitle, coverSub);
   const frame = el('div', { class: 'qr-frame dead' }, img, cover);
-  const team = el('h1', { class: 'team' }, '');
-  const pips = el('div', { class: 'pips', 'aria-hidden': 'true' });
-  const left = el('div', { class: 'left-label' }, '');
+  const fill = el('div', { class: 'timer-fill' });
+  const secs = el('span', { class: 'secs mono' }, '--');
+  const timer = el('div', { class: 'timer', 'aria-hidden': 'true' }, el('div', { class: 'timer-track' }, fill), secs);
+  const plates = el('div', { class: 'plates', 'aria-hidden': 'true' });
+  const left = el('div', { class: 'left-label', 'aria-live': 'polite' }, '');
+  const short = el('div', { class: 'code-value mono' }, el('span', {}, '---'), el('span', {}, '---'));
   const status = el('div', { class: 'status', 'aria-live': 'polite' }, '');
-  const chip = el('span', {}, 'Connecting');
   const card = el(
     'article',
     { class: 'card' },
-    el('div', { class: 'sweep', 'aria-hidden': 'true' }),
-    el('header', { class: 'card-head' }, el('span', { class: 'micro' }, 'MOTHER · Lunch pass'), el('span', { class: 'live-chip' }, el('span', { class: 'live-dot' }), chip)),
+    strip,
     team,
     el('div', { class: 'qr-slot' }, frame),
-    el('div', { class: 'portions' }, pips, left),
-    el('div', { class: 'perf', 'aria-hidden': 'true' }),
-    el('div', { class: 'stub' }, ring, el('div', { class: 'code' }, el('div', { class: 'micro' }, 'Backup code'), short)),
+    timer,
+    el('div', { class: 'portions' }, plates, left),
+    el('div', { class: 'backup' }, el('span', { class: 'micro' }, 'Backup code'), short),
     status,
   );
   const pass = el('main', { class: 'pass' }, card);
   clear(root);
   root.append(pass);
-  return { root: pass, team, pips, left, frame, img, cover, coverTitle, coverSub, ring, bar, secs, short, status, chip };
+  return { root: pass, team, plates, left, frame, img, cover, coverTitle, coverSub, timer, fill, secs, clock, short, status, chip };
 }
 
-/** Used portions are punched holes. A portion used while the page is open gets the punch animation. */
-function renderPips(view: View, portions: number, used: number): void {
+/** One plate per portion. A used plate is struck through; one used while the page is open gets the strike animation. */
+function renderPlates(view: View, portions: number, used: number): void {
   const key = `${portions}/${used}`;
-  if (view.pips.dataset.key === key) return;
-  const before = view.pips.dataset.used;
+  if (view.plates.dataset.key === key) return;
+  const before = view.plates.dataset.used;
   const prevUsed = before === undefined ? used : Number(before);
-  view.pips.dataset.key = key;
-  view.pips.dataset.used = String(used);
-  clear(view.pips);
+  view.plates.dataset.key = key;
+  view.plates.dataset.used = String(used);
+  clear(view.plates);
   if (portions > 12) {
-    view.pips.append(el('div', { class: 'pip-text' }, `${used} / ${portions} used`));
+    view.plates.append(el('div', { class: 'plates-text' }, `${used} of ${portions} used`));
     return;
   }
   for (let i = 0; i < portions; i++) {
-    const cls = i < used ? (i >= prevUsed ? 'pip used punch' : 'pip used') : 'pip';
-    view.pips.append(el('div', { class: cls }));
+    const cls = i < used ? (i >= prevUsed ? 'plate used strike' : 'plate used') : 'plate';
+    view.plates.append(el('span', { class: cls }));
   }
   if (used > prevUsed) {
     view.left.classList.remove('bump');
@@ -138,11 +131,18 @@ function renderCode(node: HTMLElement, code: string): void {
   if (node.getAttribute('aria-label') !== text) node.setAttribute('aria-label', code || 'No code');
 }
 
-function renderRing(view: View, msLeft: number, live: boolean): void {
+/** Countdown bar drains with the code window; it turns amber in the last 5 seconds. */
+function renderTimer(view: View, msLeft: number, live: boolean): void {
   const frac = live ? Math.max(0, Math.min(1, msLeft / CODE_WINDOW_MS)) : 0;
-  view.bar.setAttribute('stroke-dashoffset', String(RING_C * (1 - frac)));
-  view.ring.classList.toggle('low', live && msLeft < 5000);
-  setText(view.secs, live ? String(Math.max(0, Math.ceil(msLeft / 1000))) : '--');
+  view.fill.style.transform = `scaleX(${frac.toFixed(3)})`;
+  view.timer.classList.toggle('low', live && msLeft < 5000);
+  setText(view.secs, live ? `${Math.max(0, Math.ceil(msLeft / 1000))} s` : '--');
+}
+
+/** Server time, ticking every second: a still screenshot shows a frozen clock. */
+function renderClock(view: View, st: PassState): void {
+  const text = st.pass ? new Date(serverNow(st)).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }) : '--:--:--';
+  setText(view.clock, text);
 }
 
 function coverText(st: PassState): { title: string; sub: string } {
@@ -170,7 +170,7 @@ function render(view: View, st: PassState): void {
   setText(view.chip, CHIP_TEXT[state]);
   if (st.pass) {
     setText(view.team, st.pass.teamName);
-    renderPips(view, st.pass.portions, st.pass.used);
+    renderPlates(view, st.pass.portions, st.pass.used);
     const left = Math.max(0, st.pass.portions - st.pass.used);
     setText(view.left, `${left} of ${st.pass.portions} left`);
     view.left.classList.toggle('none', left === 0);
@@ -184,7 +184,8 @@ function render(view: View, st: PassState): void {
   const cover = live ? { title: '', sub: '' } : coverText(st);
   setText(view.coverTitle, cover.title);
   setText(view.coverSub, cover.sub);
-  renderRing(view, st.pass ? st.pass.validUntil - serverNow(st) : 0, live);
+  renderTimer(view, st.pass ? st.pass.validUntil - serverNow(st) : 0, live);
+  renderClock(view, st);
   view.status.classList.toggle('offline', !st.online);
   setText(view.status, st.online ? (live ? 'Code changes every 20 s' : '') : 'Offline, reconnecting');
 }
