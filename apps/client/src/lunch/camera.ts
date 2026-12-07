@@ -38,3 +38,16 @@ async function makeDetector(): Promise<DetectorLike | null> {
     return null;
   }
 }
+
+function readWithJsQr(video: HTMLVideoElement, canvas: HTMLCanvasElement): string | null {
+  const scale = Math.min(1, 640 / video.videoWidth);
+  const w = Math.max(1, Math.floor(video.videoWidth * scale));
+  const h = Math.max(1, Math.floor(video.videoHeight * scale));
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  if (!ctx) return null;
+  ctx.drawImage(video, 0, 0, w, h);
+  const img = ctx.getImageData(0, 0, w, h);
+  return jsQR(img.data, w, h, { inversionAttempts: 'dontInvert' })?.data ?? null;
+}
