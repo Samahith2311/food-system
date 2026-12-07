@@ -69,3 +69,17 @@ export function createSessions(): Sessions {
     },
   };
 }
+
+/** Game login (stand-in for the real one): POST /api/login { teamName, password }. */
+export function mountLogin(router: Router, db: Db, sessions: Sessions): void {
+  route(router, 'post', '/api/login', (req, res) => {
+    const teamName = String(req.body?.teamName ?? '');
+    const password = String(req.body?.password ?? '');
+    const team = getTeamByName(db, teamName);
+    if (!team || !team.password || !safeEqual(password, team.password)) {
+      res.status(401).json({ error: 'bad_login' });
+      return;
+    }
+    return { token: sessions.create(team.id), teamName: team.name };
+  });
+}
