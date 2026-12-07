@@ -3,8 +3,9 @@
 // (header: name,leader_email,password).
 import { randomBytes } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { isAbsolute, resolve } from 'node:path';
 import { openDb } from './base';
-import { loadConfig } from './config';
+import { ROOT_DIR, loadConfig } from './config';
 import { importTeams, type TeamInput } from './teams';
 
 function randomSecret(bytes: number): string {
@@ -34,7 +35,7 @@ function writeEnvIfMissing(path: string): void {
     '',
   ];
   writeFileSync(path, lines.join('\n'), { mode: 0o600 });
-  console.log(`Created ${path}. Edit PUBLIC_URL to your HTTPS link.`);
+  console.log(`Created ${path}. Open it and set PUBLIC_URL to your https link.`);
 }
 
 function parseTeamsCsv(text: string): TeamInput[] {
@@ -48,7 +49,7 @@ function parseTeamsCsv(text: string): TeamInput[] {
 }
 
 function main(): void {
-  writeEnvIfMissing('.env');
+  writeEnvIfMissing(resolve(ROOT_DIR, '.env'));
   const csvPath = process.argv[2];
   if (!csvPath) return;
   const cfg = loadConfig();
