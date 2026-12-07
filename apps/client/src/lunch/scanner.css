@@ -20,3 +20,14 @@
 .matches { display: flex; flex-direction: column; gap: 6px; }
 .match { display: flex; justify-content: space-between; gap: 10px; text-align: left; font: inherit; font-size: 14px; padding: 12px; background: #0d1630; color: var(--text); border: 2px solid #26386a; }
 .match span:last-child { color: var(--amber); white-space: nowrap; }
+
+.result {
+  position: fixed; inset: 0; z-index: 50; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  padding: 24px; text-align: center; color: #04210f; background: var(--ok);
+}
+.result.show { display: flex; }
+.result.bad { background: var(--bad); color: #2b0505; }
+.result.info { background: var(--amber); color: #2b1a00; }
+.result .big { font-size: clamp(30px, 11vw, 56px); line-height: 1.1; overflow-wrap: anywhere; text-transform: uppercase; }
+.result .sub { font-size: clamp(20px, 7vw, 34px); text-transform: uppercase; }
+.result .small { font-size: 15px; }
