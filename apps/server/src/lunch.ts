@@ -339,3 +339,15 @@ export function findTeamsByQuery(db: Db, query: string): Array<{ id: number; nam
     .prepare(`SELECT id, name FROM teams WHERE name LIKE ? ESCAPE '\\' COLLATE NOCASE ORDER BY name COLLATE NOCASE LIMIT 10`)
     .all(like) as Array<{ id: number; name: string }>;
 }
+
+function redeemByTeamQuery(ctx: LunchCtx, query: string, count: number, scanner: string): RedeemResult {
+  const matches = findTeamsByQuery(ctx.db, query);
+  const exact = matches.filter((m) => m.name.toLowerCase() === query.trim().toLowerCase());
+  const pick = exact.length === 1 ? exact[0] : matches.length === 1 ? matches[0] : null;
+  if (!pick) {
+    const reason = matches.length === 0 ? 'no_team' : 'ambiguous';
+    logScan(ctx.db, { teamId: null, at: ctx.now(), kind: 'manual', count, scanner, ok: false, reason });
+    return { ok: false, reason, lastScanAt: null, matches: matches.map((m) => m.name) };
+  }
+  return takePortions(ctx, pick.id, count, scanner, 'manual', 'team_search');
+}
