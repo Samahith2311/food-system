@@ -32,3 +32,32 @@
 .btn-sm:active { transform: scale(0.98); }
 .empty { margin: 0; padding: var(--s-6) var(--s-4); text-align: center; color: var(--ink-2); font-size: var(--fs-small); background: var(--plate); border-radius: var(--r-lg); box-shadow: inset 0 0 0 1px var(--rule); }
 .empty:empty { display: none; }
+
+/* Headline: portions served is the one big number; teams served and not served sit beside it. */
+.headline {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+  background: var(--plate);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-plate);
+  overflow: hidden;
+}
+.hl-main, .fig { padding: var(--s-6); }
+.hl-main { display: flex; flex-direction: column; justify-content: space-between; gap: var(--s-4); }
+.fig { display: flex; flex-direction: column; justify-content: space-between; gap: var(--s-3); border-left: 1px solid var(--rule); }
+.hl-figure { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--s-3); row-gap: var(--s-1); }
+.hl-n { font-family: var(--font-display); font-size: var(--fs-display); font-weight: 600; line-height: 0.9; font-variant-numeric: tabular-nums; }
+.hl-of { font-size: var(--fs-lead); font-weight: 500; color: var(--ink-2); }
+.hl-pct { margin-left: auto; padding: var(--s-1) var(--s-2); border-radius: var(--r-xs); background: var(--ink); color: var(--plate); font-size: var(--fs-small); font-weight: 600; }
+.hl-bar { height: 16px; overflow: hidden; border-radius: var(--r-xs); background: var(--plate-3); }
+.hl-fill { height: 100%; background: var(--ink); transform-origin: left center; transform: scaleX(0); transition: transform var(--t-slow) var(--ease); }
+.fig-label { font-size: var(--fs-small); font-weight: 600; color: var(--ink-2); }
+.fig-value { display: flex; align-items: baseline; gap: var(--s-2); }
+.fig-n { font-family: var(--font-display); font-size: var(--fs-title); font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.fig-of { font-size: var(--fs-small); color: var(--ink-2); }
+@media (max-width: 720px) {
+  .headline { grid-template-columns: 1fr 1fr; }
+  .hl-main { grid-column: 1 / -1; padding: var(--s-5); }
+  .fig { padding: var(--s-4) var(--s-5) var(--s-5); border-top: 1px solid var(--rule); }
+  .fig:nth-child(2) { border-left: 0; }
+}
