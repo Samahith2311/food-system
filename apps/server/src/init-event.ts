@@ -60,10 +60,15 @@ function main(): void {
   const arg = process.argv[2];
   if (!arg) return;
   const csvPath = resolveCsvPath(arg);
-  const cfg = loadConfig();
-  const db = openDb(cfg.dbPath);
-  const added = importTeams(db, parseTeamsCsv(readFileSync(csvPath, 'utf8')));
-  console.log(`Imported ${added} teams from ${csvPath}`);
+  if (!existsSync(csvPath)) {
+    console.error(`Cannot find ${csvPath}`);
+    console.error('Copy teams.example.csv to teams.csv, put your teams in it (header: name,leader_email,password) and run this again.');
+    process.exit(1);
+  }
+  const rows = parseTeamsCsv(readFileSync(csvPath, 'utf8'));
+  const db = openDb(loadConfig().dbPath);
+  const added = importTeams(db, rows);
+  console.log(`Imported ${added} of ${rows.length} teams from ${csvPath} into ${loadConfig().dbPath}`);
 }
 
 main();
