@@ -493,7 +493,6 @@ function mountAdminOverviewRoute(router: Router, ctx: LunchCtx): void {
     ensurePasses(ctx.db, ctx.cfg.lunchPortions, ctx.now());
     const teams = adminOverview(ctx.db);
     return {
-      defaultPortions: ctx.cfg.lunchPortions,
       totals: {
         eaten: teams.reduce((n, t) => n + t.used, 0),
         portions: teams.reduce((n, t) => n + t.portions, 0),
