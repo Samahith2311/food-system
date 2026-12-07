@@ -111,6 +111,14 @@ function recentTable(rows: RecentScan[]): HTMLElement {
   return el('table', {}, el('thead', {}, head), body);
 }
 
+type Filter = 'all' | 'none' | 'part' | 'full';
+const FILTERS: Array<{ key: Filter; label: string; test: (t: TeamRow) => boolean }> = [
+  { key: 'all', label: 'All', test: () => true },
+  { key: 'none', label: 'Not eaten', test: (t) => t.used === 0 },
+  { key: 'part', label: 'Partly', test: (t) => t.used > 0 && t.used < t.portions },
+  { key: 'full', label: 'All 4 used', test: (t) => t.used >= t.portions },
+];
+
 type Tone = 'info' | 'ok' | 'error';
 type Say = (text: string, tone?: Tone) => void;
 
@@ -146,6 +154,42 @@ export function renderLunchAdmin(container: HTMLElement, token: string): void {
   clear(container);
   container.append(section);
 
+  // Search and filter work on the teams already loaded; nothing extra is fetched.
+  let teams: TeamRow[] = [];
+  let filter: Filter = 'all';
+  const search = el('input', { class: 'input admin-search', type: 'search', placeholder: 'Search teams', 'aria-label': 'Search teams', autocomplete: 'off', spellcheck: 'false' });
+  const chips = FILTERS.map((f) => {
+    const n = el('span', { class: 'chip-n' }, '0');
+    const button = el('button', { class: 'chip', type: 'button', 'aria-pressed': String(f.key === filter), onclick: () => ((filter = f.key), renderTeams()) }, f.label, n);
+    return { f, n, button };
+  });
+  const rows = el('tbody');
+  const head = el('tr', {}, ...['Team', 'Used', 'Last scan', 'Scans', ''].map((h) => el('th', { scope: 'col' }, h)));
+  const table = el('div', { class: 'table-wrap' }, el('table', { class: 'teams' }, el('thead', {}, head), rows));
+  const empty = el('p', { class: 'empty' });
+  const teamsBlock = el(
+    'div',
+    { class: 'teams-block' },
+    el('h3', {}, 'Teams'),
+    el('div', { class: 'filters' }, search, el('div', { class: 'chips', role: 'group', 'aria-label': 'Filter teams' }, ...chips.map((c) => c.button))),
+    table,
+    empty,
+  );
+  search.addEventListener('input', () => renderTeams());
+
+  function renderTeams(): void {
+    const q = search.value.trim().toLowerCase();
+    const test = FILTERS.find((f) => f.key === filter)?.test ?? (() => true);
+    for (const c of chips) {
+      c.n.textContent = String(teams.filter(c.f.test).length);
+      c.button.setAttribute('aria-pressed', String(c.f.key === filter));
+    }
+    const shown = teams.filter((t) => test(t) && t.teamName.toLowerCase().includes(q));
+    clear(rows);
+    for (const t of shown) rows.append(teamRow(token, t, say));
+    empty.textContent = shown.length ? '' : 'No teams match this search and filter.';
+  }
+
   async function load(): Promise<void> {
     const res = await adminFetch(token, '/api/admin/lunch');
     if (res.status === 401) return say('Wrong admin token', 'error');
@@ -157,14 +201,12 @@ export function renderLunchAdmin(container: HTMLElement, token: string): void {
     const scans = el('button', { class: 'btn-sm', type: 'button', onclick: () => downloadCsv(token, '/api/admin/lunch/scans.csv', 'scans.csv').catch(() => say('Download failed', 'error')) }, 'scans.csv');
     clear(tools);
     tools.append(refresh, links, scans);
-    const rows = el('tbody');
-    for (const t of data.teams) rows.append(teamRow(token, t, say));
-    const head = el('tr', {}, ...['Team', 'Used', 'Last scan', 'Scans', ''].map((h) => el('th', { scope: 'col' }, h)));
+    teams = data.teams;
+    renderTeams();
     clear(body);
     body.append(
       el('div', { class: 'stats' }, statCard('Portions eaten', data.totals.eaten, data.totals.portions), statCard('Teams that have eaten', data.totals.teamsEaten, data.totals.teams)),
-      el('h3', {}, 'Teams'),
-      el('div', { class: 'table-wrap' }, el('table', { class: 'teams' }, el('thead', {}, head), rows)),
+      teamsBlock,
       el('h3', {}, 'Recent scans'),
       recentTable(data.recent),
     );
