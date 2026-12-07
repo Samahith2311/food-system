@@ -91,3 +91,13 @@ export function getPassByTeam(db: Db, teamId: number): PassRow | undefined {
     .prepare(`SELECT p.*, t.name AS team_name FROM lunch_pass p JOIN teams t ON t.id = p.team_id WHERE p.team_id = ?`)
     .get(teamId) as PassRow | undefined;
 }
+
+export function lastScanAt(db: Db, teamId: number): number | null {
+  const row = db
+    .prepare(
+      `SELECT MAX(at) AS at FROM lunch_scans
+       WHERE team_id = ? AND ok = 1 AND kind IN ('scan','manual') AND undone_by IS NULL`,
+    )
+    .get(teamId) as { at: number | null };
+  return row.at ?? null;
+}
