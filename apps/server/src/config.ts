@@ -6,6 +6,9 @@ import { fileURLToPath } from 'node:url';
 export const ROOT_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 loadDotenv({ path: resolve(ROOT_DIR, '.env') });
 
+/** Every team gets exactly this many lunch portions. Fixed on purpose: no env setting, no admin editor. */
+export const PORTIONS_PER_TEAM = 4;
+
 export type Config = {
   port: number;
   dbPath: string;
@@ -29,7 +32,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     adminToken: env.ADMIN_TOKEN || '',
     lunchSecret: env.LUNCH_SECRET || '',
     lunchScannerToken: env.LUNCH_SCANNER_TOKEN || '',
-    lunchPortions: intEnv(env.LUNCH_PORTIONS, 4) || 4,
+    lunchPortions: PORTIONS_PER_TEAM,
   };
 }
 
