@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import type { Db } from './base';
 import type { Config } from './config';
 import { createSessions, mountLogin, route, adminGuard } from './http';
+import { mountAdminLogin } from './adminAccounts';
 import { mountLunch } from './lunch';
 import { importTeams } from './teams';
 
@@ -19,6 +20,7 @@ export function createApp({ db, cfg, now = Date.now }: AppDeps): Express {
 
   route(router, 'get', '/api/health', () => ({ ok: true }));
   mountLogin(router, db, sessions);
+  mountAdminLogin(router, db, now);
 
   // Stand-in for the game's team import: POST /api/admin/teams { teams: [{ name, leaderEmail, password }] }
   route(router, 'post', '/api/admin/teams', adminGuard(cfg.adminToken), (req) => {
