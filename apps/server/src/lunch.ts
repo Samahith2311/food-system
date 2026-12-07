@@ -167,3 +167,18 @@ export function buildPassPayload(cfg: Config, pass: PassRow, nowMs: number): Pas
     validUntil: windowEndMs(nowMs),
   };
 }
+
+function noStore(res: Response): void {
+  res.set('Cache-Control', 'no-store, max-age=0');
+  res.set('Pragma', 'no-cache');
+}
+
+/** Lunch routes never throw into the app: they log and answer 500 for the lunch request only. */
+function lunchRoute(
+  router: Router,
+  method: 'get' | 'post' | 'put',
+  path: string,
+  ...handlers: Array<(req: Request, res: Response) => unknown>
+): void {
+  route(router, method, path, ...(handlers as never[]));
+}
