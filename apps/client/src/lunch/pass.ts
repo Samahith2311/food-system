@@ -32,3 +32,58 @@ function serverNow(st: PassState): number {
 function isLive(st: PassState): boolean {
   return !!st.pass && serverNow(st) < st.pass.validUntil;
 }
+
+type View = {
+  team: HTMLElement;
+  pips: HTMLElement;
+  left: HTMLElement;
+  frame: HTMLElement;
+  img: HTMLImageElement;
+  cover: HTMLElement;
+  ring: HTMLElement;
+  bar: SVGCircleElement;
+  secs: HTMLElement;
+  short: HTMLElement;
+  status: HTMLElement;
+};
+
+function buildCardView(root: HTMLElement): View {
+  const svgNs = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(svgNs, 'svg');
+  svg.setAttribute('viewBox', '0 0 58 58');
+  const track = document.createElementNS(svgNs, 'circle');
+  const bar = document.createElementNS(svgNs, 'circle');
+  for (const [node, cls] of [[track, 'track'], [bar, 'bar']] as const) {
+    node.setAttribute('class', cls);
+    node.setAttribute('cx', '29');
+    node.setAttribute('cy', '29');
+    node.setAttribute('r', String(RING_R));
+  }
+  bar.setAttribute('stroke-dasharray', String(RING_C));
+  svg.append(track, bar);
+
+  const secs = el('span', { class: 'secs' }, '--');
+  const ring = el('div', { class: 'ring' }, svg, secs);
+  const short = el('div', { class: 'value' }, '------');
+  const img = el('img', { alt: 'Lunch pass QR code', draggable: 'false' });
+  const cover = el('div', { class: 'qr-cover' }, 'Connecting');
+  const frame = el('div', { class: 'qr-frame dead' }, img, cover);
+  const team = el('div', { class: 'team' }, '');
+  const pips = el('div', { class: 'pips' });
+  const left = el('div', { class: 'left-label' }, '');
+  const status = el('div', { class: 'status' }, '');
+  const card = el(
+    'div',
+    { class: 'card' },
+    el('div', { class: 'card-head' }, el('span', {}, 'MOTHER'), el('span', {}, 'Ration card')),
+    team,
+    pips,
+    left,
+    frame,
+    el('div', { class: 'meta' }, ring, el('div', { class: 'short' }, el('div', { class: 'label' }, 'Type if scan fails'), short)),
+    status,
+  );
+  clear(root);
+  root.append(el('div', { class: 'pass' }, card, el('div', { class: 'scanline' })));
+  return { team, pips, left, frame, img, cover, ring, bar, secs, short, status };
+}
