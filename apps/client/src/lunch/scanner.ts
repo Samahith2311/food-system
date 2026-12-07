@@ -37,3 +37,30 @@ export function reasonText(r: ScanReply): { title: string; sub: string } {
       return { title: 'Not accepted', sub: r.reason || 'Try again' };
   }
 }
+
+type ResultView = { show(kind: 'ok' | 'bad' | 'info', big: string, sub: string, small?: string): Promise<void> };
+
+/** Full-screen colour result for 1.5 seconds. */
+function buildResult(): { node: HTMLElement; api: ResultView } {
+  const big = el('div', { class: 'big' });
+  const sub = el('div', { class: 'sub' });
+  const small = el('div', { class: 'small' });
+  const node = el('div', { class: 'result' }, big, sub, small);
+  const api: ResultView = {
+    show(kind, b, s, sm = '') {
+      node.className = `result show ${kind === 'ok' ? '' : kind}`.trim();
+      big.textContent = b;
+      sub.textContent = s;
+      small.textContent = sm;
+      if (kind === 'ok') navigator.vibrate?.(80);
+      else navigator.vibrate?.([120, 60, 120]);
+      return new Promise((resolve) =>
+        setTimeout(() => {
+          node.className = 'result';
+          resolve();
+        }, RESULT_MS),
+      );
+    },
+  };
+  return { node, api };
+}
