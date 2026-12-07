@@ -119,3 +119,29 @@ export function logScan(db: Db, s: ScanLog): number {
     .run(s.teamId, s.at, s.kind, s.count, s.scanner, s.ok ? 1 : 0, s.reason ?? null);
   return Number(r.lastInsertRowid);
 }
+
+export type RateLimiter = {
+  /** Returns 0 when allowed, else the number of seconds to wait. */
+  hit(key: string, nowMs: number): number;
+};
+
+/** Sliding window limiter kept in memory (max hits per window per key). */
+export function createRateLimiter(max: number, windowMs: number): RateLimiter {
+  const hits = new Map<string, number[]>();
+  return {
+    hit(key, nowMs) {
+      const recent = (hits.get(key) ?? []).filter((t) => nowMs - t < windowMs);
+      if (recent.length >= max) {
+        hits.set(key, recent);
+        return Math.max(1, Math.ceil((recent[0] + windowMs - nowMs) / 1000));
+      }
+      recent.push(nowMs);
+      hits.set(key, recent);
+      if (hits.size > 5000) for (const [k, v] of hits) if (!v.some((t) => nowMs - t < windowMs)) hits.delete(k);
+      return 0;
+    },
+  };
+}
+
+export const PASS_RATE_MAX = 6;
+export const PASS_RATE_WINDOW_MS = 60_000;
