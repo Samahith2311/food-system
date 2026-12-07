@@ -28,3 +28,11 @@ test('a tampered MAC is a bad code', () => {
   const tampered = code.slice(0, -1) + (last === 'A' ? 'B' : 'A');
   expect(verifyCode(SECRET, tampered, T0)).toMatchObject({ ok: false, reason: 'bad_code' });
 });
+
+test('changing the team id or using another secret fails', () => {
+  const code = mintCode(SECRET, 7, T0);
+  const parts = code.split('.');
+  parts[1] = '8';
+  expect(verifyCode(SECRET, parts.join('.'), T0)).toMatchObject({ ok: false, reason: 'bad_code' });
+  expect(verifyCode('another-secret-0123456789abcdef', code, T0)).toMatchObject({ ok: false, reason: 'bad_code' });
+});
