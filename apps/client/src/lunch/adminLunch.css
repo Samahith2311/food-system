@@ -99,3 +99,21 @@
 /* Recent scans (table until the feed replaces it) */
 .lunch-admin table:not(.teams) { width: 100%; border-collapse: collapse; font-size: var(--fs-small); }
 .lunch-admin table:not(.teams) th, .lunch-admin table:not(.teams) td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+
+/* New link dialog */
+.relink-dialog {
+  width: min(calc(100% - 2 * var(--s-4)), 440px);
+  padding: var(--s-5);
+  background: var(--surface-1);
+  color: var(--text);
+  border: 0;
+  border-radius: var(--r-lg);
+  box-shadow: inset 0 0 0 1px var(--line-strong), var(--shadow-2);
+}
+.relink-dialog::backdrop { background: rgba(4, 8, 18, 0.72); }
+.relink-dialog[open] { animation: rise var(--t-med) var(--ease); }
+@keyframes rise { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
+.relink-dialog h3 { margin: 0 0 var(--s-2); font-size: var(--fs-title); line-height: 1.2; overflow-wrap: anywhere; }
+.relink-dialog p { margin: 0 0 var(--s-5); color: var(--muted); font-size: var(--fs-small); }
+.dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s-2); }
+.btn.danger { background: var(--amber); color: var(--on-amber); }

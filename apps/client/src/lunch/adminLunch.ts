@@ -72,13 +72,11 @@ async function downloadCsv(token: string, path: string, filename: string): Promi
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 
-function teamRow(token: string, t: TeamRow, say: Say): HTMLElement {
+type OpenRelink = (team: TeamRow, opener: HTMLElement) => void;
+
+function teamRow(t: TeamRow, openRelink: OpenRelink): HTMLElement {
   const relink = el('button', { class: 'btn-sm relink', type: 'button' }, 'New link');
-  relink.addEventListener('click', async () => {
-    if (!window.confirm(`Make a new link for ${t.teamName}? The old link stops working.`)) return;
-    const res = await adminFetch(token, `/api/admin/lunch/${encodeURIComponent(t.teamKey)}/relink`, { method: 'POST', body: '{}' });
-    say(res.ok ? `${t.teamName}: new link made, download links.csv again` : 'Could not relink', res.ok ? 'ok' : 'error');
-  });
+  relink.addEventListener('click', () => openRelink(t, relink));
   return el(
     'tr',
     {},
@@ -88,6 +86,40 @@ function teamRow(token: string, t: TeamRow, say: Say): HTMLElement {
     el('td', { class: t.manualScans ? 'num manual' : 'num', 'data-label': 'Scans' }, t.manualScans ? `${t.scans} (${t.manualScans} manual)` : String(t.scans)),
     el('td', { class: 'actions' }, relink),
   );
+}
+
+/** Confirm dialog for "New link": showModal, Esc closes, focus goes back to the button that opened it. */
+function buildRelinkDialog(token: string, say: Say): { node: HTMLDialogElement; open: OpenRelink } {
+  const title = el('h3', { id: 'relink-title' });
+  const cancel = el('button', { class: 'btn secondary', type: 'button' }, 'Cancel');
+  const confirm = el('button', { class: 'btn danger', type: 'submit', value: 'confirm' }, 'Make new link');
+  const form = el(
+    'form',
+    { method: 'dialog' },
+    title,
+    el('p', {}, 'The old link stops working straight away. Download links.csv again and send the team the new link.'),
+    el('div', { class: 'dialog-actions' }, cancel, confirm),
+  );
+  const node = el('dialog', { class: 'relink-dialog', 'aria-labelledby': 'relink-title' }, form);
+  let current: { team: TeamRow; opener: HTMLElement } | null = null;
+  cancel.addEventListener('click', () => node.close('cancel'));
+  node.addEventListener('close', async () => {
+    const c = current;
+    current = null;
+    if (!c) return;
+    c.opener.focus();
+    if (node.returnValue !== 'confirm') return;
+    const res = await adminFetch(token, `/api/admin/lunch/${encodeURIComponent(c.team.teamKey)}/relink`, { method: 'POST', body: '{}' });
+    say(res.ok ? `${c.team.teamName}: new link made, download links.csv again` : 'Could not relink', res.ok ? 'ok' : 'error');
+  });
+  const open: OpenRelink = (team, opener) => {
+    current = { team, opener };
+    title.textContent = `Make a new link for ${team.teamName}?`;
+    node.returnValue = '';
+    node.showModal();
+    cancel.focus();
+  };
+  return { node, open };
 }
 
 function recentTable(rows: RecentScan[]): HTMLElement {
@@ -142,6 +174,7 @@ export function renderLunchAdmin(container: HTMLElement, token: string): void {
     msg.textContent = text;
     msg.dataset.tone = tone;
   };
+  const dialog = buildRelinkDialog(token, (text, tone) => say(text, tone));
   const tools = el('div', { class: 'toolbar' });
   const body = el('div', { class: 'admin-body' });
   const section = el(
@@ -150,6 +183,7 @@ export function renderLunchAdmin(container: HTMLElement, token: string): void {
     el('header', { class: 'admin-head' }, el('div', {}, el('span', { class: 'micro' }, 'Admin'), el('h2', {}, 'Lunch')), tools),
     msg,
     body,
+    dialog.node,
   );
   clear(container);
   container.append(section);
@@ -186,7 +220,7 @@ export function renderLunchAdmin(container: HTMLElement, token: string): void {
     }
     const shown = teams.filter((t) => test(t) && t.teamName.toLowerCase().includes(q));
     clear(rows);
-    for (const t of shown) rows.append(teamRow(token, t, say));
+    for (const t of shown) rows.append(teamRow(t, dialog.open));
     empty.textContent = shown.length ? '' : 'No teams match this search and filter.';
   }
 
