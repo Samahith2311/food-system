@@ -35,7 +35,7 @@ If `LUNCH_SECRET` or `LUNCH_SCANNER_TOKEN` is missing, too short or still an exa
 
 ## Before the event
 
-1. Run `npm run init-event -w apps/server -- teams.csv` (header `name,leader_email,password`) and set `PUBLIC_URL` in `.env` to your HTTPS link.
+1. Copy `teams.example.csv` to `teams.csv`, fill in your teams (header `name,leader_email,password`), run `npm run init-event -w apps/server -- teams.csv` from the repo root, and set `PUBLIC_URL` in the new `.env` to your HTTPS link.
 2. Start the server and open `/admin`. Paste the admin token and look at the Lunch section. Check the portions of every team.
 3. Press **links.csv** and hand the links out (next section).
 4. Test with two phones: open one pass link on phone A, open `/lunch/scan` on phone B, scan, then press Undo.
