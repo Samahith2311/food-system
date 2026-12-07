@@ -313,6 +313,21 @@ button, input { font: inherit; color: inherit; }
 .pass[data-state='loading'] .qr-cover { opacity: 0; }
 @keyframes skeleton { to { opacity: 0.45; } }
 
+/* Landscape phones: details on the left, the QR as big as the height allows on the right. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .card {
+    --qr-size: min(calc(100dvh - max(var(--s-3), env(safe-area-inset-top)) - max(var(--s-3), env(safe-area-inset-bottom)) - 2 * var(--plate-pad)), 46cqw);
+    width: min(100%, 800px);
+    grid-template-columns: minmax(0, 1fr) var(--qr-size);
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto auto auto;
+    grid-template-areas: 'strip qr' 'team qr' '. qr' 'timer qr' 'portions qr' 'backup qr' 'status qr';
+    column-gap: var(--s-6);
+    padding-top: var(--plate-pad);
+  }
+  .strip { margin: calc(-1 * var(--plate-pad)) 0 0 calc(-1 * var(--plate-pad)); }
+  .qr-slot { height: var(--qr-size); }
+}
+
 .center-note { min-height: 100dvh; display: flex; align-items: center; justify-content: center; text-align: center; padding: var(--s-5); color: var(--amber); }
 
 /* Forms and buttons shared by the three login screens */
