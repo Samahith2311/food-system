@@ -60,3 +60,15 @@ function macEquals(a: string, b: string): boolean {
   const bb = Buffer.from(b);
   return ab.length === bb.length && timingSafeEqual(ab, bb);
 }
+
+/** Accepts the current and the previous window only (about 40 s at most). */
+export function verifyCode(secret: string, code: string, nowMs: number): VerifyResult {
+  const parsed = parseCode(code);
+  if (!parsed) return { ok: false, reason: 'bad_code' };
+  const expected = macFor(secret, parsed.teamId, parsed.window);
+  if (!macEquals(parsed.mac, expected)) return { ok: false, reason: 'bad_code' };
+  const current = windowOf(nowMs);
+  if (parsed.window > current) return { ok: false, reason: 'bad_code' };
+  if (parsed.window < current - 1) return { ok: false, reason: 'expired', teamId: parsed.teamId };
+  return { ok: true, teamId: parsed.teamId, window: parsed.window };
+}
