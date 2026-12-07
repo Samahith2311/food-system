@@ -67,3 +67,43 @@ async function openStream(): Promise<MediaStream> {
     throw new CameraProblem('failed');
   }
 }
+
+/** Start the camera in `video` and call onCode with the text of every QR read. */
+export async function startCamera(video: HTMLVideoElement, onCode: (text: string) => void): Promise<{ stop(): void }> {
+  const stream = await openStream();
+  video.muted = true;
+  video.setAttribute('playsinline', '');
+  video.srcObject = stream;
+  try {
+    await video.play();
+  } catch {
+    stream.getTracks().forEach((t) => t.stop());
+    throw new CameraProblem('failed');
+  }
+  let detector = await makeDetector();
+  const canvas = document.createElement('canvas');
+  let stopped = false;
+
+  const tick = async () => {
+    if (stopped) return;
+    if (video.readyState >= 2 && video.videoWidth > 0) {
+      try {
+        let text: string | null = null;
+        if (detector) text = (await detector.detect(video))[0]?.rawValue ?? null;
+        else text = readWithJsQr(video, canvas);
+        if (text) onCode(text);
+      } catch {
+        detector = null; // native detector failed on this phone: use jsQR from now on
+      }
+    }
+    window.setTimeout(tick, detector ? 120 : 200);
+  };
+  void tick();
+
+  return {
+    stop() {
+      stopped = true;
+      stream.getTracks().forEach((t) => t.stop());
+    },
+  };
+}
