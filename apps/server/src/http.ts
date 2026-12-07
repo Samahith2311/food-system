@@ -48,3 +48,24 @@ export function adminGuard(adminToken: string): RequestHandler {
     next();
   };
 }
+
+export type Sessions = {
+  create(teamId: number): string;
+  teamIdOf(req: Request): number | null;
+};
+
+export function createSessions(): Sessions {
+  const map = new Map<string, number>();
+  return {
+    create(teamId) {
+      const token = randomBytes(24).toString('base64url');
+      map.set(token, teamId);
+      return token;
+    },
+    teamIdOf(req) {
+      const header = req.header('authorization') || '';
+      if (!header.startsWith('Bearer ')) return null;
+      return map.get(header.slice(7)) ?? null;
+    },
+  };
+}
