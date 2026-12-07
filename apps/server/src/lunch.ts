@@ -561,3 +561,17 @@ export function linksCsv(db: Db, publicUrl: string): string {
   for (const r of rows) lines.push(csvRow([r.name, r.email, `${publicUrl}/lunch/${r.token}`]));
   return lines.join('\n') + '\n';
 }
+
+export function scansCsv(db: Db): string {
+  const rows = db
+    .prepare(
+      `SELECT s.id, s.at, t.name AS team, s.kind, s.count, s.scanner, s.ok, s.reason, s.undone_by AS undoneBy
+       FROM lunch_scans s LEFT JOIN teams t ON t.id = s.team_id ORDER BY s.id`,
+    )
+    .all() as Array<Record<string, unknown>>;
+  const lines = [csvRow(['id', 'time', 'team_name', 'kind', 'count', 'scanner', 'ok', 'reason', 'undone_by'])];
+  for (const r of rows) {
+    lines.push(csvRow([r.id, new Date(Number(r.at)).toISOString(), r.team, r.kind, r.count, r.scanner, r.ok, r.reason, r.undoneBy]));
+  }
+  return lines.join('\n') + '\n';
+}
