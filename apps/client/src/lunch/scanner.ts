@@ -158,3 +158,33 @@ function buildManualPanel(session: Session, count: () => number, run: RedeemRunn
     matches,
   );
 }
+
+function showScanner(root: HTMLElement, session: Session): void {
+  const result = buildResult();
+  const stepper = buildStepper();
+  const undo = el('button', { class: 'undo', type: 'button', disabled: true }, 'Undo');
+  let busy = false;
+  let last: { scanId: number; teamName: string; count: number } | null = null;
+  let lastRaw = { text: '', at: 0 };
+
+  const run: RedeemRunner = async (call) => {
+    if (busy) return;
+    busy = true;
+    const count = stepper.get();
+    try {
+      const { data } = await call();
+      if (data.ok && data.scanId) {
+        last = { scanId: data.scanId, teamName: data.teamName ?? '', count };
+        undo.disabled = false;
+        stepper.reset();
+        await result.api.show('ok', data.teamName || 'OK', `${data.left ?? 0} left`, count > 1 ? `${count} portions taken` : '');
+      } else {
+        const t = reasonText(data);
+        await result.api.show('bad', t.title, t.sub, (data.matches ?? []).join(', '));
+      }
+    } catch {
+      await result.api.show('bad', 'Network error', 'Try again');
+    } finally {
+      busy = false;
+    }
+  };
