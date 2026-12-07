@@ -32,3 +32,19 @@ Lunch coupons live on the team leader's phone. A volunteer scans the leader's ph
 If `LUNCH_SECRET` or `LUNCH_SCANNER_TOKEN` is missing, too short or still an example value, the lunch routes refuse to start: they answer 503 `lunch_disabled` and the server log says why. The game is not affected.
 
 `npm run init-event -w apps/server` creates a `.env` with random secrets if there is none. `.env.example` lists every key.
+
+## Before the event
+
+1. Run `npm run init-event -w apps/server -- teams.csv` (header `name,leader_email,password`) and set `PUBLIC_URL` in `.env` to your HTTPS link.
+2. Start the server and open `/admin`. Paste the admin token and look at the Lunch section. Check the portions of every team.
+3. Press **links.csv** and hand the links out (next section).
+4. Test with two phones: open one pass link on phone A, open `/lunch/scan` on phone B, scan, then press Undo.
+5. Print the backup list (last section).
+
+## Handing out links (links.csv)
+
+`links.csv` has three columns: `team_name`, `leader_email`, `link`. The link is `PUBLIC_URL/lunch/<token>`. It is ready for a mail merge or for pasting into WhatsApp, one line per team.
+
+- A link is a secret for that team. Send it only to the team leader.
+- If a link leaks, press **New link** on that team in the admin page, then download `links.csv` again. The old link stops working at once.
+- Leaders who lose the link can log in at `/lunch` with the normal game login.
