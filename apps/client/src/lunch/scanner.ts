@@ -2,7 +2,7 @@ import './lunch.css';
 import './scanner.css';
 import { redeem, redeemManual, searchTeams, undoScan, type ScanReply } from './api';
 import { CameraProblem, cameraProblemText, startCamera } from './camera';
-import { clear, el } from '../ui/dom';
+import { clear, el, svg } from '../ui/dom';
 
 const RESULT_MS = 1500;
 const REPEAT_IGNORE_MS = 3000;
@@ -237,13 +237,35 @@ function showScanner(root: HTMLElement, session: Session): void {
   );
 }
 
+/** Corner-bracket viewfinder mark, used on the volunteer screens. */
+function bracketsIcon(): SVGSVGElement {
+  return svg('0 0 24 24', [['path', { d: 'M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15' }], ['path', { d: 'M8 12h8' }]]);
+}
+
 /** /lunch/scan: PIN and scanner name first. The PIN lives in memory only. */
 export function mountScanner(root: HTMLElement): void {
-  const name = el('input', { type: 'text', placeholder: 'Your name', autocomplete: 'off', maxlength: '40' });
-  const pin = el('input', { type: 'password', placeholder: 'Volunteer PIN', autocomplete: 'off', autocapitalize: 'characters' });
-  const error = el('div', { class: 'error' });
-  const button = el('button', { class: 'btn', type: 'submit' }, 'Start scanning');
-  const form = el('form', { class: 'form' }, el('h1', {}, 'Lunch scanner'), name, pin, button, error);
+  const pin = el('input', { id: 'scanner-pin', type: 'password', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false' });
+  const reveal = el('button', { class: 'reveal', type: 'button', 'aria-controls': 'scanner-pin', 'aria-pressed': 'false' }, 'Show');
+  reveal.addEventListener('click', () => {
+    const show = pin.type === 'password';
+    pin.type = show ? 'text' : 'password';
+    reveal.textContent = show ? 'Hide' : 'Show';
+    reveal.setAttribute('aria-pressed', String(show));
+  });
+  const name = el('input', { id: 'scanner-name', type: 'text', autocomplete: 'off', maxlength: '40', autocapitalize: 'words' });
+  const error = el('p', { class: 'error', 'aria-live': 'polite' });
+  const button = el('button', { class: 'btn light', type: 'submit' }, 'Start scanning');
+  const form = el(
+    'form',
+    { class: 'form tool-login' },
+    el('div', { class: 'tool-head' }, el('div', { class: 'login-badge' }, bracketsIcon(), el('span', { class: 'micro' }, 'For lunch volunteers')), el('h1', {}, 'Volunteer scanner')),
+    el('p', { class: 'lede' }, 'Enter the PIN from the lunch desk. It is not saved on this phone.'),
+    el('label', { class: 'field', for: 'scanner-pin' }, el('span', { class: 'field-label' }, 'Volunteer PIN'), el('span', { class: 'pin-row' }, pin, reveal)),
+    el('label', { class: 'field', for: 'scanner-name' }, el('span', { class: 'field-label' }, 'Your name'), name),
+    button,
+    error,
+    el('a', { class: 'link', href: '/lunch' }, 'Team leader? Open your pass'),
+  );
   form.addEventListener('submit', async (ev) => {
     ev.preventDefault();
     button.disabled = true;
@@ -260,5 +282,5 @@ export function mountScanner(root: HTMLElement): void {
     button.disabled = false;
   });
   clear(root);
-  root.append(form);
+  root.append(el('main', { class: 'login-screen tool-screen' }, form));
 }
