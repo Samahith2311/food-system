@@ -31,7 +31,6 @@ function writeEnvIfMissing(path: string): void {
     `ADMIN_TOKEN=${randomSecret(24)}`,
     `LUNCH_SECRET=${randomSecret(32)}`,
     `LUNCH_SCANNER_TOKEN=${randomPin()}`,
-    'LUNCH_PORTIONS=4',
     '',
   ];
   writeFileSync(path, lines.join('\n'), { mode: 0o600 });
