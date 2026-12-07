@@ -38,3 +38,11 @@ export function mountClient(app: Express): void {
   app.use(express.static(dist));
   app.get(/^\/(?!api\/).*/, (_req, res) => res.sendFile(join(dist, 'index.html')));
 }
+
+export function mountErrorHandler(app: Express): void {
+  app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+    const status = typeof err === 'object' && err && 'status' in err ? Number((err as { status: number }).status) : 500;
+    if (status >= 500) console.error('[http] unhandled', err);
+    if (!res.headersSent) res.status(status >= 400 && status < 600 ? status : 500).json({ error: status === 400 ? 'bad_request' : 'server_error' });
+  });
+}
