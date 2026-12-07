@@ -130,20 +130,21 @@ button, input { font: inherit; color: inherit; }
   width: min(100%, 440px);
   max-height: 100%;
   overflow: hidden;
-  display: grid;
-  /* QR row: as tall as the plate is wide, less when the screen is short. The plate hugs its content. */
-  grid-template-rows: auto auto minmax(0, calc(var(--card-w) - 2 * var(--plate-pad))) auto auto auto auto;
-  grid-template-areas: 'strip' 'team' 'qr' 'timer' 'portions' 'backup' 'status';
-  row-gap: var(--s-3);
+  /* Portrait: a flex column, so under max-height only the QR slot gives up room (big fonts, short screens). */
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
   padding: 0 var(--plate-pad) var(--plate-pad);
   background: var(--plate);
   border-radius: var(--r-xl);
   box-shadow: var(--shadow-plate);
 }
-.card > * { min-width: 0; }
+.card > * { min-width: 0; flex: none; }
 .strip { grid-area: strip; }
 .team { grid-area: team; }
 .qr-slot { grid-area: qr; min-height: 0; display: grid; place-items: center; container-type: size; }
+/* QR slot: as tall as the plate is wide, less when the screen is short. The plate hugs its content. */
+.card > .qr-slot { flex: 0 1 calc(var(--card-w) - 2 * var(--plate-pad)); }
 .timer { grid-area: timer; }
 .portions { grid-area: portions; }
 .backup { grid-area: backup; }
@@ -302,6 +303,7 @@ button, input { font: inherit; color: inherit; }
   .card {
     --qr-size: min(calc(100dvh - max(var(--s-3), env(safe-area-inset-top)) - max(var(--s-3), env(safe-area-inset-bottom)) - 2 * var(--plate-pad)), 46cqw);
     width: min(100%, 800px);
+    display: grid;
     grid-template-columns: minmax(0, 1fr) var(--qr-size);
     grid-template-rows: auto auto minmax(0, 1fr) auto auto auto auto;
     grid-template-areas: 'strip qr' 'team qr' '. qr' 'timer qr' 'portions qr' 'backup qr' 'status qr';
