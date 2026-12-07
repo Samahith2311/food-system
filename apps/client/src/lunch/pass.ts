@@ -154,3 +154,54 @@ async function keepAwake(): Promise<void> {
 export function nextFetchDelay(msToBoundary: number): number {
   return Math.max(1000, Math.min(15_000, msToBoundary + 150));
 }
+
+export function mountPass(root: HTMLElement, source: PassSource): void {
+  const view = buildCardView(root);
+  const st: PassState = { pass: null, serverAtFetch: 0, perfAtFetch: performance.now(), online: true, notFound: false };
+  let timer: number | undefined;
+  let failures = 0;
+  let inFlight = false;
+
+  const schedule = (ms: number) => {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(load, ms);
+  };
+
+  async function load(): Promise<void> {
+    if (inFlight || st.notFound) return;
+    inFlight = true;
+    const t0 = performance.now();
+    try {
+      const pass = await fetchPass(source);
+      const t1 = performance.now();
+      st.pass = pass;
+      st.serverAtFetch = pass.serverNow + (t1 - t0) / 2;
+      st.perfAtFetch = t1;
+      st.online = true;
+      failures = 0;
+      schedule(nextFetchDelay(pass.validUntil - serverNow(st)));
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 404) st.notFound = true;
+      else if (err instanceof ApiError && err.status === 401) location.assign('/lunch');
+      else if (err instanceof ApiError && err.status === 429) schedule(Math.max(2, err.retryAfter + 1) * 1000);
+      else {
+        st.online = false;
+        failures++;
+        schedule(Math.min(10_000, 2000 + failures * 1500));
+      }
+    } finally {
+      inFlight = false;
+    }
+  }
+
+  window.setInterval(() => render(view, st), 200);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    void keepAwake();
+    schedule(0);
+  });
+  window.addEventListener('online', () => schedule(0));
+  render(view, st);
+  void keepAwake();
+  void load();
+}
