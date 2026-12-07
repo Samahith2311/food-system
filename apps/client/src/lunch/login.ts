@@ -13,15 +13,14 @@ export function mountLunchLogin(root: HTMLElement): void {
 
   const form = el(
     'form',
-    { class: 'form ticket-login' },
-    el('div', { class: 'login-badge' }, ticket, el('span', { class: 'micro' }, 'For team leaders')),
+    { class: 'form leader-login' },
+    el('div', { class: 'form-strip' }, ticket, el('span', {}, 'For team leaders')),
     el('h1', {}, 'Team leader login'),
     el('p', { class: 'lede' }, 'Use your team name and password to open your lunch pass.'),
     el('label', { class: 'field', for: 'leader-team' }, el('span', { class: 'field-label' }, 'Team name'), name),
     el('label', { class: 'field', for: 'leader-password' }, el('span', { class: 'field-label' }, 'Password'), pass),
     button,
     error,
-    el('div', { class: 'perf', 'aria-hidden': 'true' }),
     el('a', { class: 'link', href: '/lunch/scan' }, 'Volunteer? Open the scanner'),
   );
   form.addEventListener('submit', async (ev) => {
