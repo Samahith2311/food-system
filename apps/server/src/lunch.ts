@@ -446,3 +446,28 @@ function mountSearchRoute(router: Router, ctx: LunchCtx): void {
     };
   });
 }
+
+export type AdminTeamRow = {
+  teamKey: string;
+  teamName: string;
+  leaderEmail: string;
+  used: number;
+  portions: number;
+  lastScanAt: number | null;
+  scans: number;
+  manualScans: number;
+};
+
+export function adminOverview(db: Db): AdminTeamRow[] {
+  const rows = db
+    .prepare(
+      `SELECT t.key AS teamKey, t.name AS teamName, t.leader_email AS leaderEmail, p.used, p.portions,
+        (SELECT MAX(at) FROM lunch_scans s WHERE s.team_id = t.id AND s.ok = 1 AND s.kind IN ('scan','manual') AND s.undone_by IS NULL) AS lastScanAt,
+        (SELECT COUNT(*) FROM lunch_scans s WHERE s.team_id = t.id AND s.ok = 1 AND s.kind IN ('scan','manual') AND s.undone_by IS NULL) AS scans,
+        (SELECT COUNT(*) FROM lunch_scans s WHERE s.team_id = t.id AND s.ok = 1 AND s.kind = 'manual' AND s.undone_by IS NULL) AS manualScans
+       FROM teams t JOIN lunch_pass p ON p.team_id = t.id
+       ORDER BY t.name COLLATE NOCASE`,
+    )
+    .all() as AdminTeamRow[];
+  return rows;
+}
