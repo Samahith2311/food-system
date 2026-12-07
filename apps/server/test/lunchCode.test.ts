@@ -3,3 +3,9 @@ import { WINDOW_MS, mintCode, shortCode, verifyCode, verifyShortCode, windowOf }
 
 const SECRET = 'unit-test-secret-0123456789abcdef';
 const T0 = 1_700_000_000_000;
+
+test('code is valid in the window it was minted', () => {
+  const code = mintCode(SECRET, 7, T0);
+  const r = verifyCode(SECRET, code, T0 + 5_000);
+  expect(r).toEqual({ ok: true, teamId: 7, window: windowOf(T0) });
+});
