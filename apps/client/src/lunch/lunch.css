@@ -291,6 +291,15 @@ button, input { font: inherit; color: inherit; }
 .left-label.bump { animation: bump var(--t-slow) var(--ease); }
 @keyframes bump { from { transform: translateY(-6px); opacity: 0.4; } }
 
+/* Backup code: label left, the six characters right in two mono groups, readable from arm's length. */
+.backup { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); padding-top: var(--s-3); border-top: 1px solid var(--rule); }
+.code-value { display: flex; gap: 0.5em; font-size: var(--fs-code); font-weight: 600; line-height: 1; letter-spacing: 0.08em; color: var(--ink); }
+.code-value.blank { color: var(--ink-3); }
+
+/* Status line under everything */
+.status { min-height: 1.35em; font-size: var(--fs-small); line-height: 1.35; color: var(--ink-3); }
+.status.offline { color: var(--bad-ink); }
+
 .center-note { min-height: 100dvh; display: flex; align-items: center; justify-content: center; text-align: center; padding: var(--s-5); color: var(--amber); }
 
 /* Forms and buttons shared by the three login screens */
