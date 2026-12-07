@@ -575,3 +575,20 @@ export function scansCsv(db: Db): string {
   }
   return lines.join('\n') + '\n';
 }
+
+function sendCsv(res: Response, filename: string, body: string): void {
+  noStore(res);
+  res.set('Content-Type', 'text/csv; charset=utf-8');
+  res.set('Content-Disposition', `attachment; filename="${filename}"`);
+  res.send(body);
+}
+
+function mountAdminCsvRoutes(router: Router, ctx: LunchCtx): void {
+  lunchRoute(router, 'get', '/api/admin/lunch/links.csv', adminGuard(ctx.cfg.adminToken), (_req, res) => {
+    ensurePasses(ctx.db, ctx.cfg.lunchPortions, ctx.now());
+    sendCsv(res, 'links.csv', linksCsv(ctx.db, ctx.cfg.publicUrl));
+  });
+  lunchRoute(router, 'get', '/api/admin/lunch/scans.csv', adminGuard(ctx.cfg.adminToken), (_req, res) => {
+    sendCsv(res, 'scans.csv', scansCsv(ctx.db));
+  });
+}
