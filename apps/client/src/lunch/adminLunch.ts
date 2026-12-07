@@ -30,3 +30,22 @@ type Overview = {
   teams: TeamRow[];
   recent: RecentScan[];
 };
+
+async function adminFetch(token: string, url: string, init: RequestInit = {}): Promise<Response> {
+  return fetch(url, { ...init, headers: { ...(init.headers ?? {}), Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, cache: 'no-store' });
+}
+
+function fmtTime(ms: number | null): string {
+  return ms ? new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '-';
+}
+
+async function downloadCsv(token: string, path: string, filename: string): Promise<void> {
+  const res = await adminFetch(token, path);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const url = URL.createObjectURL(await res.blob());
+  const a = el('a', { href: url, download: filename });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
