@@ -306,3 +306,10 @@ export function takePortions(
   const left = pass ? Math.max(0, pass.portions - pass.used) : 0;
   return { ok: false, reason: 'no_portions_left', lastScanAt: last, teamName, left };
 }
+
+function failFor(ctx: LunchCtx, reason: 'expired' | 'bad_code', teamId: number | undefined, scanner: string, kind: 'scan' | 'manual', count: number): RedeemFail {
+  const now = ctx.now();
+  const known = teamId !== undefined && !!getTeamById(ctx.db, teamId);
+  logScan(ctx.db, { teamId: known ? teamId! : null, at: now, kind, count, scanner, ok: false, reason });
+  return { ok: false, reason, lastScanAt: known ? lastScanAt(ctx.db, teamId!) : null };
+}
