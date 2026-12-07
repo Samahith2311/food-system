@@ -275,6 +275,22 @@ button, input { font: inherit; color: inherit; }
 .left-label { font-family: var(--font-display); font-size: var(--fs-lead); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .left-label.none { color: var(--bad-ink); }
 
+/* A portion used while the page is open: the ink lifts off and the strike is drawn, then the label nudges.
+   This is the leader's confirmation that the counter took it. */
+.plate.strike::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--ink);
+  animation: lift var(--t-slow) var(--ease) forwards;
+}
+.plate.strike::after { animation: strike var(--t-slow) var(--ease) var(--t-fast) both; }
+@keyframes lift { to { opacity: 0; transform: scale(0.6); } }
+@keyframes strike { from { transform: rotate(-45deg) scaleX(0); } }
+.left-label.bump { animation: bump var(--t-slow) var(--ease); }
+@keyframes bump { from { transform: translateY(-6px); opacity: 0.4; } }
+
 .center-note { min-height: 100dvh; display: flex; align-items: center; justify-content: center; text-align: center; padding: var(--s-5); color: var(--amber); }
 
 /* Forms and buttons shared by the three login screens */
