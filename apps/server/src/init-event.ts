@@ -17,3 +17,22 @@ function randomPin(): string {
   const bytes = randomBytes(8);
   return Array.from(bytes, (b) => alphabet[b & 31]).join('');
 }
+
+function writeEnvIfMissing(path: string): void {
+  if (existsSync(path)) {
+    console.log(`${path} already exists, keeping it. Make sure it has ADMIN_TOKEN, LUNCH_SECRET and LUNCH_SCANNER_TOKEN.`);
+    return;
+  }
+  const lines = [
+    'PORT=3000',
+    'DB_PATH=data/event.db',
+    'PUBLIC_URL=https://example.ts.net',
+    `ADMIN_TOKEN=${randomSecret(24)}`,
+    `LUNCH_SECRET=${randomSecret(32)}`,
+    `LUNCH_SCANNER_TOKEN=${randomPin()}`,
+    'LUNCH_PORTIONS=4',
+    '',
+  ];
+  writeFileSync(path, lines.join('\n'), { mode: 0o600 });
+  console.log(`Created ${path}. Edit PUBLIC_URL to your HTTPS link.`);
+}
