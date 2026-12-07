@@ -122,25 +122,26 @@ function buildRelinkDialog(token: string, say: Say): { node: HTMLDialogElement; 
   return { node, open };
 }
 
-function recentTable(rows: RecentScan[]): HTMLElement {
-  const body = el('tbody');
+/** Recent scans as a feed: manual = amber, failed = red with the reason, undo = grey. */
+function recentFeed(rows: RecentScan[]): HTMLElement {
+  if (!rows.length) return el('p', { class: 'empty' }, 'No scans yet. They show up here as volunteers scan passes.');
+  const list = el('ol', { class: 'feed' });
   for (const r of rows) {
-    const cls = !r.ok ? 'fail' : r.kind === 'manual' ? 'manual' : '';
-    body.append(
+    const tone = !r.ok ? 'is-fail' : r.kind === 'undo' ? 'is-undo' : r.kind === 'manual' ? 'is-manual' : 'is-ok';
+    const result = !r.ok ? (r.reason ?? 'failed').replace(/_/g, ' ') : r.kind === 'undo' ? r.reason ?? 'undone' : 'ok';
+    list.append(
       el(
-        'tr',
-        { class: cls },
-        el('td', {}, fmtTime(r.at)),
-        el('td', {}, r.teamName ?? '-'),
-        el('td', {}, r.kind),
-        el('td', {}, String(r.count)),
-        el('td', {}, r.scanner),
-        el('td', {}, r.ok ? 'ok' : r.reason ?? 'failed'),
+        'li',
+        { class: `feed-item ${tone}` },
+        timeCell(r.at),
+        el('span', { class: 'feed-kind' }, r.kind),
+        el('span', { class: 'feed-team' }, r.teamName ?? 'Unknown team'),
+        el('span', { class: 'feed-meta' }, `${r.count} ${r.count === 1 ? 'portion' : 'portions'} · ${r.scanner}`),
+        el('span', { class: 'feed-result' }, result),
       ),
     );
   }
-  const head = el('tr', {}, ...['Time', 'Team', 'Kind', 'Count', 'Scanner', 'Result'].map((h) => el('th', {}, h)));
-  return el('table', {}, el('thead', {}, head), body);
+  return list;
 }
 
 type Filter = 'all' | 'none' | 'part' | 'full';
@@ -242,7 +243,7 @@ export function renderLunchAdmin(container: HTMLElement, token: string): void {
       el('div', { class: 'stats' }, statCard('Portions eaten', data.totals.eaten, data.totals.portions), statCard('Teams that have eaten', data.totals.teamsEaten, data.totals.teams)),
       teamsBlock,
       el('h3', {}, 'Recent scans'),
-      recentTable(data.recent),
+      recentFeed(data.recent),
     );
   }
   const ticker = window.setInterval(() => {
