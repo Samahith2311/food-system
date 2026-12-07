@@ -481,3 +481,22 @@ export function recentScans(db: Db, limit = 40) {
     )
     .all(limit);
 }
+
+function mountAdminOverviewRoute(router: Router, ctx: LunchCtx): void {
+  lunchRoute(router, 'get', '/api/admin/lunch', adminGuard(ctx.cfg.adminToken), (_req, res) => {
+    noStore(res);
+    ensurePasses(ctx.db, ctx.cfg.lunchPortions, ctx.now());
+    const teams = adminOverview(ctx.db);
+    return {
+      defaultPortions: ctx.cfg.lunchPortions,
+      totals: {
+        eaten: teams.reduce((n, t) => n + t.used, 0),
+        portions: teams.reduce((n, t) => n + t.portions, 0),
+        teamsEaten: teams.filter((t) => t.used > 0).length,
+        teams: teams.length,
+      },
+      teams,
+      recent: recentScans(ctx.db),
+    };
+  });
+}
