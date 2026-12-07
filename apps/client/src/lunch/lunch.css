@@ -111,7 +111,7 @@
 /* Base */
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text); }
+html, body { margin: 0; min-height: 100%; background: var(--paper); color: var(--ink); }
 body {
   font-family: var(--font-text);
   font-size: var(--fs-body);
@@ -120,10 +120,12 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 button, input { font: inherit; color: inherit; }
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--info); outline-offset: 3px; }
 .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
-.micro { font-family: var(--font-mono); font-size: var(--fs-micro); font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); }
+/* Small label: sentence case, quiet, never tracked out */
+.micro { font-size: var(--fs-micro); font-weight: 500; line-height: 1.3; color: var(--ink-3); }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.icon { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
@@ -297,7 +299,6 @@ button, input { font: inherit; color: inherit; }
 .cover-title { font-size: var(--fs-title); font-weight: 700; line-height: 1.15; }
 .cover-sub { max-width: 24ch; font-size: var(--fs-small); color: var(--muted); }
 .cover-sub:empty { display: none; }
-.icon { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .cover-icon { display: none; width: 44px; height: 44px; }
 /* Refreshing: the tile stays white for the split second between codes, with a quiet label. */
 .pass[data-state='refreshing'] .qr-cover { color: var(--ink-muted); }
