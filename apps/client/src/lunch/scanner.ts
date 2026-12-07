@@ -97,3 +97,64 @@ function buildCameraPanel(onRaw: (text: string) => void): { node: HTMLElement; s
     });
   return { node: viewport, stop: () => stopper?.stop() };
 }
+
+type RedeemRunner = (run: () => Promise<{ status: number; data: ScanReply }>) => Promise<void>;
+
+/** Type-the-code box and team search box for the manual path. */
+function buildManualPanel(session: Session, count: () => number, run: RedeemRunner): HTMLElement {
+  const code = el('input', { type: 'text', inputmode: 'text', maxlength: '8', placeholder: 'ABC234', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false' });
+  const go = el('button', { class: 'btn', type: 'submit' }, 'Go');
+  const codeForm = el('form', { class: 'row' }, code, go);
+  codeForm.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const typed = code.value.trim();
+    if (!typed) return;
+    code.value = '';
+    void run(() => redeemManual(session.pin, { shortCode: typed }, count(), session.scanner));
+  });
+
+  const search = el('input', { type: 'search', placeholder: 'Team name', autocomplete: 'off', spellcheck: 'false' });
+  const matches = el('div', { class: 'matches' });
+  let timer: number | undefined;
+  search.addEventListener('input', () => {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(async () => {
+      const q = search.value.trim();
+      clear(matches);
+      if (q.length < 2) return;
+      try {
+        const { data } = await searchTeams(session.pin, q);
+        for (const t of data.teams ?? []) {
+          matches.append(
+            el(
+              'button',
+              {
+                class: 'match',
+                type: 'button',
+                onclick: () => {
+                  clear(matches);
+                  search.value = '';
+                  void run(() => redeemManual(session.pin, { teamQuery: t.name }, count(), session.scanner));
+                },
+              },
+              el('span', {}, t.name),
+              el('span', {}, `${t.left} left`),
+            ),
+          );
+        }
+      } catch {
+        matches.append(el('div', { class: 'cam-note' }, 'Cannot reach the server'));
+      }
+    }, 250);
+  });
+
+  return el(
+    'div',
+    { class: 'manual' },
+    el('label', {}, 'Type the 6-letter code'),
+    codeForm,
+    el('label', {}, 'Or search the team (logged as manual)'),
+    search,
+    matches,
+  );
+}
