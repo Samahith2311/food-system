@@ -9,3 +9,9 @@ test('code is valid in the window it was minted', () => {
   const r = verifyCode(SECRET, code, T0 + 5_000);
   expect(r).toEqual({ ok: true, teamId: 7, window: windowOf(T0) });
 });
+
+test('code is still valid in the next (previous-for-verifier) window', () => {
+  const code = mintCode(SECRET, 7, T0);
+  const r = verifyCode(SECRET, code, T0 + WINDOW_MS);
+  expect(r.ok).toBe(true);
+});
