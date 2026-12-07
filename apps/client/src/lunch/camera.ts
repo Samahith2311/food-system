@@ -51,3 +51,19 @@ function readWithJsQr(video: HTMLVideoElement, canvas: HTMLCanvasElement): strin
   const img = ctx.getImageData(0, 0, w, h);
   return jsQR(img.data, w, h, { inversionAttempts: 'dontInvert' })?.data ?? null;
 }
+
+async function openStream(): Promise<MediaStream> {
+  if (!window.isSecureContext) throw new CameraProblem('insecure');
+  if (!navigator.mediaDevices?.getUserMedia) throw new CameraProblem('unsupported');
+  try {
+    return await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } },
+      audio: false,
+    });
+  } catch (err) {
+    const name = (err as { name?: string }).name;
+    if (name === 'NotAllowedError' || name === 'SecurityError') throw new CameraProblem('denied');
+    if (name === 'NotFoundError' || name === 'OverconstrainedError') throw new CameraProblem('no_camera');
+    throw new CameraProblem('failed');
+  }
+}
