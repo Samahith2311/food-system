@@ -208,8 +208,16 @@ export function renderLunchAdmin(container: HTMLElement, token: string, session:
   };
   const dialog = buildRelinkDialog(token, (text, tone) => say(text, tone), () => void load());
   const refresh = el('button', { class: 'btn-sm', type: 'button', onclick: () => void load() }, 'Refresh');
-  const links = el('button', { class: 'btn-sm', type: 'button', onclick: () => downloadCsv(token, '/api/admin/lunch/links.csv', 'links.csv').catch(() => say('Download failed', 'error')) }, 'Download links.csv');
-  const scans = el('button', { class: 'btn-sm', type: 'button', onclick: () => downloadCsv(token, '/api/admin/lunch/scans.csv', 'scans.csv').catch(() => say('Download failed', 'error')) }, 'Download scans.csv');
+  // On phones the word "Download" is dropped (CSS) so both buttons fit side by side; the accessible name keeps it.
+  const csvButton = (file: string) =>
+    el(
+      'button',
+      { class: 'btn-sm', type: 'button', 'aria-label': `Download ${file}`, onclick: () => downloadCsv(token, `/api/admin/lunch/${file}`, file).catch(() => say('Download failed', 'error')) },
+      el('span', { class: 'wide-only' }, 'Download '),
+      file,
+    );
+  const links = csvButton('links.csv');
+  const scans = csvButton('scans.csv');
   const headline = buildHeadline();
   const signOut = el('button', { class: 'btn-sm', type: 'button' }, 'Sign out');
   signOut.addEventListener('click', () => {
@@ -222,7 +230,7 @@ export function renderLunchAdmin(container: HTMLElement, token: string, session:
   // Search and filter work on the teams already loaded; nothing extra is fetched.
   let teams: TeamRow[] = [];
   let filter: Filter = 'all';
-  const search = el('input', { class: 'input admin-search', type: 'search', placeholder: 'Search teams', 'aria-label': 'Search teams', autocomplete: 'off', spellcheck: 'false' });
+  const search = el('input', { class: 'input admin-search', type: 'search', placeholder: 'Search teams', 'aria-label': 'Search teams', autocomplete: 'off', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'search' });
   const chips = FILTERS.map((f) => {
     const n = el('span', { class: 'chip-n' }, '0');
     const button = el('button', { class: 'chip', type: 'button', 'aria-pressed': String(f.key === filter), onclick: () => ((filter = f.key), renderTeams()) }, f.label, n);
@@ -236,9 +244,26 @@ export function renderLunchAdmin(container: HTMLElement, token: string, session:
   const feed = el('ol', { class: 'feed' });
   const feedEmpty = el('p', { class: 'empty' });
 
+  // Phones show one list at a time (Teams or Live log) behind a sticky switch; wider screens show both, so the switch is hidden there.
+  let view: 'teams' | 'log' = 'teams';
+  const teamsTabN = el('span', { class: 'chip-n' }, '0');
+  const teamsTab = el('button', { class: 'tab', type: 'button', 'aria-pressed': 'true', 'aria-controls': 'teams-block' }, 'Teams', teamsTabN);
+  const logTab = el('button', { class: 'tab', type: 'button', 'aria-pressed': 'false', 'aria-controls': 'log-block' }, 'Live log', el('span', { class: 'new-dot', 'aria-hidden': 'true' }));
+  const tabs = el('div', { class: 'desk-tabs', role: 'group', 'aria-label': 'Show' }, teamsTab, logTab);
+  const setView = (v: 'teams' | 'log') => {
+    view = v;
+    section.dataset.view = v;
+    teamsTab.setAttribute('aria-pressed', String(v === 'teams'));
+    logTab.setAttribute('aria-pressed', String(v === 'log'));
+    if (v === 'log') logTab.classList.remove('has-new');
+    if (window.scrollY > tabs.offsetTop) window.scrollTo({ top: tabs.offsetTop });
+  };
+  teamsTab.addEventListener('click', () => setView('teams'));
+  logTab.addEventListener('click', () => setView('log'));
+
   const section = el(
     'section',
-    { class: 'desk' },
+    { class: 'desk', 'data-view': 'teams' },
     el(
       'header',
       { class: 'desk-head' },
@@ -247,18 +272,19 @@ export function renderLunchAdmin(container: HTMLElement, token: string, session:
       el('div', { class: 'desk-who' }, el('span', { class: 'who' }, session.who), signOut),
     ),
     headline.node,
+    tabs,
     el(
       'div',
       { class: 'desk-grid' },
       el(
         'section',
-        { class: 'teams-block', 'aria-labelledby': 'teams-title' },
+        { class: 'teams-block', id: 'teams-block', 'aria-labelledby': 'teams-title' },
         el('h3', { id: 'teams-title' }, 'Teams'),
         el('div', { class: 'filters' }, search, el('div', { class: 'chips', role: 'group', 'aria-label': 'Filter teams' }, ...chips.map((c) => c.button))),
         table,
         empty,
       ),
-      el('section', { class: 'log-block', 'aria-labelledby': 'log-title' }, el('h3', { id: 'log-title' }, 'Live log'), feed, feedEmpty),
+      el('section', { class: 'log-block', id: 'log-block', 'aria-labelledby': 'log-title' }, el('h3', { id: 'log-title' }, 'Live log'), feed, feedEmpty),
     ),
     msg,
     dialog.node,
@@ -273,6 +299,7 @@ export function renderLunchAdmin(container: HTMLElement, token: string, session:
       c.n.textContent = String(teams.filter(c.f.test).length);
       c.button.setAttribute('aria-pressed', String(c.f.key === filter));
     }
+    teamsTabN.textContent = String(teams.length);
     const shown = teams.filter((t) => test(t) && t.teamName.toLowerCase().includes(q));
     clear(rows);
     for (const t of shown) rows.append(teamRow(t, dialog.open));
@@ -289,6 +316,7 @@ export function renderLunchAdmin(container: HTMLElement, token: string, session:
     for (const r of recent) {
       const row = logRow(r);
       if (before && !before.has(r.id)) {
+        if (view !== 'log') logTab.classList.add('has-new');
         row.classList.add('is-new');
         window.setTimeout(() => row.classList.remove('is-new'), 4000);
       }
