@@ -126,7 +126,7 @@ type RedeemRunner = (run: () => Promise<{ status: number; data: ScanReply }>) =>
 
 /** Type-the-code box and team search box for the manual path. */
 function buildManualPanel(session: Session, count: () => number, run: RedeemRunner): HTMLElement {
-  const code = el('input', { id: 'manual-code', class: 'code-input', type: 'text', inputmode: 'text', maxlength: '8', placeholder: 'ABC234', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false' });
+  const code = el('input', { id: 'manual-code', class: 'code-input', type: 'text', inputmode: 'text', maxlength: '8', placeholder: 'ABC234', autocomplete: 'off', autocapitalize: 'characters', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'go' });
   const go = el('button', { class: 'btn', type: 'submit' }, 'Use code');
   const codeForm = el('form', { class: 'row code-form' }, code, go);
   codeForm.addEventListener('submit', (ev) => {
@@ -137,7 +137,7 @@ function buildManualPanel(session: Session, count: () => number, run: RedeemRunn
     void run(() => redeemManual(session.pin, { shortCode: typed }, count(), session.scanner));
   });
 
-  const search = el('input', { id: 'manual-search', class: 'search-input', type: 'search', placeholder: 'Team name', autocomplete: 'off', spellcheck: 'false' });
+  const search = el('input', { id: 'manual-search', class: 'search-input', type: 'search', placeholder: 'Team name', autocomplete: 'off', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'search' });
   const matches = el('div', { class: 'matches' });
   let timer: number | undefined;
   search.addEventListener('input', () => {
@@ -313,7 +313,7 @@ function bracketsIcon(): SVGSVGElement {
 /** /lunch/scan: PIN and scanner name first. The PIN lives in memory only. */
 export function mountScanner(root: HTMLElement): void {
   document.title = 'Lunch scanner';
-  const pin = el('input', { id: 'scanner-pin', type: 'password', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false' });
+  const pin = el('input', { id: 'scanner-pin', type: 'password', autocomplete: 'off', autocapitalize: 'characters', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'next' });
   const reveal = el('button', { class: 'reveal', type: 'button', 'aria-controls': 'scanner-pin', 'aria-pressed': 'false' }, 'Show');
   reveal.addEventListener('click', () => {
     const show = pin.type === 'password';
@@ -321,7 +321,7 @@ export function mountScanner(root: HTMLElement): void {
     reveal.textContent = show ? 'Hide' : 'Show';
     reveal.setAttribute('aria-pressed', String(show));
   });
-  const name = el('input', { id: 'scanner-name', type: 'text', autocomplete: 'off', maxlength: '40', autocapitalize: 'words' });
+  const name = el('input', { id: 'scanner-name', type: 'text', autocomplete: 'off', maxlength: '40', autocapitalize: 'words', enterkeyhint: 'go' });
   const error = el('p', { class: 'error', 'aria-live': 'polite' });
   const button = el('button', { class: 'btn light', type: 'submit' }, 'Start scanning');
   const form = el(

@@ -6,8 +6,8 @@ import { mountPass } from './pass';
 /** /lunch: leader logs in with the normal game login, then sees the same pass page. */
 export function mountLunchLogin(root: HTMLElement): void {
   document.title = 'Lunch pass login';
-  const name = el('input', { id: 'leader-team', type: 'text', autocomplete: 'username', autocapitalize: 'off', spellcheck: 'false' });
-  const pass = el('input', { id: 'leader-password', type: 'password', autocomplete: 'current-password' });
+  const name = el('input', { id: 'leader-team', type: 'text', autocomplete: 'username', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'next' });
+  const pass = el('input', { id: 'leader-password', type: 'password', autocomplete: 'current-password', enterkeyhint: 'go' });
   const error = el('p', { class: 'error', 'aria-live': 'polite' });
   const button = el('button', { class: 'btn', type: 'submit' }, 'Open my pass');
   const ticket = svg('0 0 24 24', [['path', { d: 'M3 7.5A1.5 1.5 0 0 1 4.5 6h15A1.5 1.5 0 0 1 21 7.5V10a2 2 0 0 0 0 4v2.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 16.5V14a2 2 0 0 0 0-4z' }], ['path', { d: 'M14 6.5v11', 'stroke-dasharray': '2 2' }]]);
