@@ -6,7 +6,7 @@ import express from 'express';
 import type { Db } from './base';
 import { adminGuard, route, safeEqual, type Handler, type Sessions } from './http';
 import type { Config } from './config';
-import { lunchConfigProblem } from './config';
+import { lunchConfigProblem, PORTIONS_PER_TEAM } from './config';
 import { getTeamById, getTeamByKey, listTeams } from './teams';
 import {
   WINDOW_MS,
@@ -250,9 +250,9 @@ function scannerGuard(cfg: Config): RequestHandler {
   };
 }
 
-const MAX_COUNT = 50;
+const MAX_COUNT = PORTIONS_PER_TEAM;
 
-/** count defaults to 1; returns null when it is not a whole number from 1 to 50. */
+/** count defaults to 1; returns null when it is not a whole number from 1 to PORTIONS_PER_TEAM. */
 export function parseCount(value: unknown): number | null {
   if (value === undefined || value === null || value === '') return 1;
   const n = typeof value === 'number' ? value : Number(value);

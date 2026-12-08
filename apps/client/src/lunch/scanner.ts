@@ -7,7 +7,7 @@ import { installButton } from '../pwa';
 
 const RESULT_MS = 1500;
 const REPEAT_IGNORE_MS = 3000;
-const MAX_STEP = 20;
+const MAX_STEP = 4; // a team has 4 portions in total, so one scan never takes more
 
 type Session = { pin: string; scanner: string };
 
