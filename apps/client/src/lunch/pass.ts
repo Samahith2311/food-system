@@ -2,6 +2,7 @@ import qrcode from 'qrcode-generator';
 import './lunch.css';
 import { ApiError, fetchPass, type PassPayload, type PassSource } from './api';
 import { clear, el, setText, svg } from '../ui/dom';
+import { savedPass } from '../pwa';
 
 export const CODE_WINDOW_MS = 20_000;
 
@@ -237,9 +238,13 @@ export function mountPass(root: HTMLElement, source: PassSource): void {
       st.perfAtFetch = t1;
       st.online = true;
       failures = 0;
+      if (source.kind === 'token') savedPass.set(location.pathname);
       schedule(nextFetchDelay(pass.validUntil - serverNow(st)));
     } catch (err) {
-      if (err instanceof ApiError && err.status === 404) st.notFound = true;
+      if (err instanceof ApiError && err.status === 404) {
+        st.notFound = true;
+        if (source.kind === 'token') savedPass.forget(location.pathname);
+      }
       else if (err instanceof ApiError && err.status === 401) location.assign('/lunch');
       else if (err instanceof ApiError && err.status === 429) schedule(Math.max(2, err.retryAfter + 1) * 1000);
       else {
