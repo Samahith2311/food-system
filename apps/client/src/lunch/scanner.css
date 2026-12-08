@@ -18,10 +18,11 @@
 .pin-row input { padding-right: 88px; letter-spacing: 0.2em; font-family: var(--font-mono); }
 .reveal {
   position: absolute;
-  top: 6px;
-  right: 6px;
-  bottom: 6px;
+  top: 4px;
+  right: 4px;
+  bottom: 4px;
   min-width: 72px;
+  touch-action: manipulation;
   padding: 0 var(--s-3);
   background: var(--staff-3);
   color: var(--on-staff);
