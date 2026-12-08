@@ -359,6 +359,7 @@ html:has(.scan), html:has(.scan) body, html:has(.pass), html:has(.pass) body { o
   cursor: pointer;
   transition: transform var(--t-fast) var(--ease), opacity var(--t-fast) var(--ease);
 }
+a.btn { text-decoration: none; }
 .btn:hover { opacity: 0.88; }
 .btn:active { transform: scale(0.98); }
 .btn:disabled { opacity: 0.5; cursor: default; transform: none; }
@@ -393,3 +394,25 @@ html:has(.scan), html:has(.scan) body, html:has(.pass), html:has(.pass) body { o
   font-weight: 600;
 }
 .form-strip .icon { flex: none; width: 22px; height: 22px; }
+
+/* Install app (PWA): a quiet outlined button under each login form; hidden once installed. */
+.install { display: flex; flex-direction: column; align-items: center; gap: var(--s-2); }
+.install-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--tap);
+  padding: 0 var(--s-5);
+  background: none;
+  color: var(--ink);
+  border: 0;
+  border-radius: var(--r-pill);
+  box-shadow: inset 0 0 0 2px var(--rule-strong);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  cursor: pointer;
+}
+.install-btn .icon { width: 20px; height: 20px; }
+.install-btn.dark { color: var(--on-staff); box-shadow: inset 0 0 0 2px var(--staff-rule); }
+.install-help { margin: 0; max-width: 32ch; text-align: center; font-size: var(--fs-small); color: var(--ink-2); }
+.install-help.dark { color: var(--on-staff-2); }

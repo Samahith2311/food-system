@@ -3,6 +3,7 @@ import './scanner.css';
 import { redeem, redeemManual, searchTeams, undoScan, type ScanReply } from './api';
 import { CameraProblem, cameraProblemText, startCamera } from './camera';
 import { clear, el, svg } from '../ui/dom';
+import { installButton } from '../pwa';
 
 const RESULT_MS = 1500;
 const REPEAT_IGNORE_MS = 3000;
@@ -334,6 +335,7 @@ export function mountScanner(root: HTMLElement): void {
     button,
     error,
     el('a', { class: 'link', href: '/lunch' }, 'Team leader? Open your pass'),
+    installButton('dark'),
   );
   form.addEventListener('submit', async (ev) => {
     ev.preventDefault();

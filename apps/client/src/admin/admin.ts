@@ -1,6 +1,7 @@
 import '../lunch/lunch.css';
 import { clear, el } from '../ui/dom';
 import { renderLunchAdmin } from '../lunch/adminLunch';
+import { installButton } from '../pwa';
 
 /** The token and who signed in live in memory only; Sign out drops them and shows the login again. */
 function open(root: HTMLElement, token: string, who: string): void {
@@ -34,7 +35,7 @@ export function mountAdmin(root: HTMLElement): void {
     toggle.textContent = useToken ? 'Use email and password' : 'Use the admin token instead';
     error.textContent = '';
   });
-  const form = el('form', { class: 'form admin-login' }, el('div', { class: 'desk-strip' }, 'For organisers'), el('h1', {}, 'Lunch desk'), personal, shared, error, button, toggle);
+  const form = el('form', { class: 'form admin-login' }, el('div', { class: 'desk-strip' }, 'For organisers'), el('h1', {}, 'Lunch desk'), personal, shared, error, button, toggle, installButton());
   form.addEventListener('submit', async (ev) => {
     ev.preventDefault();
     error.textContent = '';
