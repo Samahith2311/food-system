@@ -52,3 +52,15 @@ See `docs/LUNCH.md` for how the pass works, how to hand out links and the counte
 ## Tests
 
 `npm test -w apps/server` runs the server tests (vitest). `npm run typecheck` checks server and client.
+
+## Install as an app (PWA)
+
+Every page can be installed on a phone's home screen and then opens full screen like an app (more room for the camera, no address bar).
+
+- Android (Chrome, Edge, Samsung Internet): tap **Install app** under the login form, or the browser menu, Install app.
+- iPhone and iPad: Safari, Share button, **Add to Home Screen** (the Install app button shows this hint).
+- Long-press the installed icon for shortcuts to the scanner and the lunch desk.
+
+Installing needs the HTTPS link (Funnel), not `localhost` on another device. The installed app opens at `/lunch`; a leader who opened their personal pass link once sees **Open my saved pass** there. If the desk makes a new link, the saved one is forgotten automatically.
+
+The service worker (`sw.js`, built from `apps/client/sw.template.js`) saves the app's own files so pages open fast and still open with no network. It never caches `/api`: the QR, portions and scans always come live from the server, and with no network the pass shows Offline and hides its QR. After each `npm run build` the next visit picks up the new version by itself.
