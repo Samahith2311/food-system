@@ -103,6 +103,10 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 button, input { font: inherit; color: inherit; }
+/* No double-tap zoom delay on anything people tap */
+button, a, input, label { touch-action: manipulation; }
+/* Pass and scanner fill the screen: no pull-to-refresh or rubber-band bounce (a reload would sign a volunteer out). */
+html:has(.scan), html:has(.scan) body, html:has(.pass), html:has(.pass) body { overscroll-behavior: none; }
 :focus-visible { outline: 3px solid var(--info); outline-offset: 3px; }
 .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 /* Small label: sentence case, quiet, never tracked out */
