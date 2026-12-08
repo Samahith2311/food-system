@@ -1,12 +1,49 @@
 {
   "name": "Lunch pass",
   "short_name": "Lunch",
+  "description": "Live lunch pass, volunteer scanner and lunch desk for the event.",
+  "start_url": "/lunch",
+  "scope": "/",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#edefec",
   "theme_color": "#edefec",
   "icons": [
-    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Volunteer scanner",
+      "short_name": "Scanner",
+      "url": "/lunch/scan",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Lunch desk (admin)",
+      "short_name": "Admin",
+      "url": "/admin",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }
