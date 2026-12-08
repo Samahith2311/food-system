@@ -268,3 +268,101 @@
   font-weight: 600;
 }
 .admin-fields { display: flex; flex-direction: column; gap: var(--s-4); }
+
+/* ---------- Phones (720 px and narrower) ---------- */
+.desk-tabs { display: none; }
+.tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: var(--tap);
+  padding: 0 var(--s-3);
+  background: none;
+  color: var(--ink-2);
+  border: 0;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.tab[aria-pressed='true'] { background: var(--plate); color: var(--ink); box-shadow: var(--shadow-plate); }
+.new-dot { display: none; width: 10px; height: 10px; border-radius: 50%; background: var(--live); box-shadow: 0 0 0 2px var(--ink); }
+.tab.has-new .new-dot { display: inline-block; }
+
+@media (max-width: 720px) {
+  .wide-only { display: none; }
+  .admin-page { padding: max(var(--s-3), env(safe-area-inset-top)) max(var(--s-4), env(safe-area-inset-right)) max(var(--s-8), env(safe-area-inset-bottom)) max(var(--s-4), env(safe-area-inset-left)); }
+  .desk { gap: var(--s-4); }
+
+  /* Header: title and Sign out on one line, who is signed in under it, then two rows of two buttons. */
+  .desk-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s-2) var(--s-3); }
+  .desk-title { grid-column: 1; grid-row: 1; margin: 0; }
+  .desk-who { display: contents; }
+  .desk-who .btn-sm { grid-column: 2; grid-row: 1; }
+  .who { grid-column: 1 / -1; grid-row: 2; font-size: var(--fs-micro); }
+  .toolbar { grid-column: 1 / -1; grid-row: 3; display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); }
+  .toolbar > * { width: 100%; justify-content: center; }
+  .desk-live { padding: 0 var(--s-3); overflow: hidden; text-overflow: ellipsis; }
+
+  /* Headline: the number, its words and the % share one line; the words wrap inside their own column. */
+  .hl-main { padding: var(--s-4) var(--s-5) var(--s-5); gap: var(--s-3); }
+  .hl-figure { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; column-gap: var(--s-2); }
+  .hl-pct { margin-left: 0; }
+
+  /* Teams | Live log switch, stuck to the top while scrolling */
+  .desk-tabs {
+    position: sticky;
+    top: 0;
+    z-index: 6;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s-1);
+    height: 64px;
+    margin-inline: calc(-1 * var(--s-4));
+    padding: var(--s-2) var(--s-4);
+    background: var(--paper);
+  }
+  .desk-tabs::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--rule); }
+  .desk[data-view='teams'] .log-block, .desk[data-view='log'] .teams-block { display: none; }
+  .teams-block > h3, .log-block > h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+  /* Search and filters stay under the switch; chips scroll sideways in one row instead of wrapping. */
+  .filters {
+    position: sticky;
+    top: 64px;
+    z-index: 5;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--s-2);
+    margin-inline: calc(-1 * var(--s-4));
+    padding: var(--s-2) var(--s-4);
+    background: var(--paper);
+  }
+  .desk .admin-search { flex: none; max-width: none; }
+  .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--s-4)); padding-inline: var(--s-4); }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: none; }
+
+  /* Team cards, compact: name and portions on top; last scan and scan count under it; New link on the right. */
+  .teams tr {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'team used' 'last action' 'scans action';
+    gap: var(--s-1) var(--s-3);
+    padding: var(--s-3) var(--s-4);
+  }
+  .teams td:nth-child(1) { align-self: start; font-size: var(--fs-body); line-height: 1.25; }
+  .teams td:nth-child(2) { grid-area: used; align-self: start; padding-top: 2px; }
+  .teams td:nth-child(3), .teams td:nth-child(4) { font-size: var(--fs-micro); color: var(--ink-2); }
+  .teams td:nth-child(4) { justify-self: start; }
+  .teams td:nth-child(5) { align-self: end; }
+  .teams td:nth-child(3)::before { content: 'Last scan '; }
+  .teams td:nth-child(4)::before { content: 'Scans '; }
+  .segs { grid-template-columns: repeat(4, 12px); }
+
+  /* Log rows: time and result on top, the team on its own line, then how and who. Long reasons never squeeze the team. */
+  .feed-item { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'time result' 'team team' 'kind meta'; padding: var(--s-3); column-gap: var(--s-3); }
+  .feed-result { align-self: baseline; overflow-wrap: anywhere; }
+  .toast { bottom: max(var(--s-4), env(safe-area-inset-bottom)); width: calc(100% - 2 * var(--s-4)); text-align: center; }
+}
